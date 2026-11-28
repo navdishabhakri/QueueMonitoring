@@ -1,0 +1,13 @@
+train: ../train/images
+val: ../valid/images
+test: ../test/images
+
+nc: 7
+names: ['cashier', 'cigarette', 'cola', 'customer', 'magazine', 'newspaper', 'owner']
+
+roboflow:
+  workspace: 2d-floor-planner
+  project: retail-queue-1-6rdbp
+  version: 7
+  license: CC BY 4.0
+  url: https://universe.roboflow.com/2d-floor-planner/retail-queue-1-6rdbp/dataset/7
