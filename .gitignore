@@ -3,8 +3,9 @@ venv/
 .venv/
 venv311/
 
-# Datasets
-datasets/
+# Ignore dataset contents but retain folder documentation
+datasets/*
+!datasets/README.md
 
 # Model weights and training artifacts
 *.pt
