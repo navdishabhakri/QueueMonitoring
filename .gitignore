@@ -1,0 +1,29 @@
+# Virtual environments
+venv/
+.venv/
+venv311/
+
+# Datasets
+datasets/
+
+# Model weights and training artifacts
+*.pt
+runs/
+
+# Python cache
+__pycache__/
+*.pyc
+
+# Jupyter cache
+.ipynb_checkpoints/
+
+# Generated videos
+outputs/*.mp4
+outputs/*.avi
+
+# macOS
+.DS_Store
+
+# Environment variables and credentials
+.env
+.env.*

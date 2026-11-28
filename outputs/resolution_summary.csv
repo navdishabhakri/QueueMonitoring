@@ -1,0 +1,3 @@
+resolution,frames_processed,average_ground_truth,average_prediction,counting_MAE,average_latency_ms,inference_FPS
+640,100,24.28,12.03,12.25,45.29146373010008,22.079215764789115
+1280,100,24.28,17.09,7.21,143.25460793988896,6.9805782472254565
