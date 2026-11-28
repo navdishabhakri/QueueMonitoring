@@ -136,25 +136,25 @@ Multi-frame benchmark outputs require execution and verification.
 
 ### Phase 4 — Model Evaluation
 
-- [ ] Implement Intersection over Union (IoU).
-- [ ] Match predicted bounding boxes with ground-truth annotations.
-- [ ] Calculate true positives, false positives and false negatives.
-- [ ] Calculate precision, recall and F1-score.
-- [ ] Evaluate mAP@50 and mAP@50–95.
-- [ ] Compare performance across visibility levels.
-- [ ] Optimize inference parameters using validation sequences.
-- [ ] Evaluate the selected configuration on held-out sequences.
+- [x] Implement Intersection over Union (IoU).
+- [x] Match predicted bounding boxes with ground-truth annotations.
+- [x] Calculate true positives, false positives and false negatives.
+- [x] Calculate precision, recall and F1-score.
+- [x] Evaluate mAP@50 and mAP@50–95.
+- [x] Compare performance across visibility levels.
+- [x] Optimize inference parameters using validation sequences.
+- [x] Evaluate the selected configuration on held-out sequences.
 
 ### Phase 5 — Transfer Learning
 
-- [ ] Inspect RetailQueue annotation quality.
-- [ ] Check for duplicate images and potential data leakage.
-- [ ] Map relevant human object classes into a unified person class.
-- [ ] Prepare the dataset for YOLOv8 training.
-- [ ] Fine-tune pretrained YOLOv8 weights.
-- [ ] Analyze training and validation losses.
-- [ ] Compare pretrained and fine-tuned model performance.
-- [ ] Evaluate generalization on unseen data.
+- [x] Inspect RetailQueue annotation quality.
+- [x] Check for duplicate images and potential data leakage.
+- [x] Map relevant human object classes into a unified person class.
+- [x] Prepare the dataset for YOLOv8 training.
+- [x] Fine-tune pretrained YOLOv8 weights.
+- [x] Analyze training and validation losses.
+- [x] Compare pretrained and fine-tuned model performance.
+- [x] Evaluate generalization on unseen data.
 
 ### Phase 6 — Multi-Object Tracking
 
@@ -220,7 +220,31 @@ The pretrained YOLOv8 Nano model was evaluated on the first frame of MOT17-02-FR
 
 A provisional confidence threshold of 0.15 has been selected for further experimentation.
 
-These results represent preliminary single-frame experiments and do not establish overall detection accuracy. Formal bounding-box matching and multi-sequence evaluation are required.
+### Phase 4 — MOT17 Formal Evaluation
+
+Pretrained YOLOv8n was tuned on validation sequences (`MOT17-02`, `MOT17-05`, `MOT17-09`, `MOT17-10`, every 10th frame), selecting `imgsz=1280, conf=0.25` (val Precision `0.7403`, Recall `0.5064`, F1 `0.6014`, mAP@50 `0.5602`, mAP@50–95 `0.2986`). Validation recall scaled with visibility from `0.151` (`0.00–0.25`) to `0.820` (`0.75–1.00`).
+
+Held-out evaluation (`imgsz=1280, conf=0.25`):
+
+| Sequence | Precision | Recall | F1 | mAP@50 | mAP@50–95 |
+|---|---:|---:|---:|---:|---:|
+| MOT17-04-FRCNN | 0.8666 | 0.5671 | 0.6856 | 0.6319 | 0.3583 |
+| MOT17-11-FRCNN | 0.7222 | 0.6505 | 0.6844 | 0.6681 | 0.4576 |
+| MOT17-13-FRCNN | 0.8631 | 0.4787 | 0.6158 | 0.6274 | 0.2911 |
+| **OVERALL** | **0.8394** | **0.5635** | **0.6743** | **0.6306** | **0.3601** |
+
+### Phase 5 — RetailQueue Transfer Learning
+
+RetailQueue contained mixed box (`803`) and polygon (`1649`) labels across `5` static camera views leaked across the original splits. After converting human classes (`cashier`, `customer`, `owner`) to a single `person` box class, deduplicating (`556 -> 371`), and splitting strictly by camera cluster (`train: C2, C3, C4`; `val: C0`; `test: C1`), YOLOv8n was fine-tuned with a frozen backbone (`freeze=10`, early-stopped at epoch 9):
+
+| Dataset | Model | Precision | Recall | F1 | mAP@50 | mAP@50–95 |
+|---|---|---:|---:|---:|---:|---:|
+| RetailQueue Val (Camera C0) | Pretrained YOLOv8n | 0.6002 | 0.4367 | 0.5055 | 0.3826 | 0.1192 |
+| RetailQueue Val (Camera C0) | Fine-tuned YOLOv8n | 0.7147 | 0.6900 | 0.7021 | 0.7032 | 0.2258 |
+| RetailQueue Unseen Test (Camera C1) | Pretrained YOLOv8n | 0.7582 | 0.6984 | 0.7271 | 0.7003 | 0.3181 |
+| RetailQueue Unseen Test (Camera C1) | Fine-tuned YOLOv8n | 0.7785 | 0.7605 | 0.7694 | 0.7155 | 0.3020 |
+| MOT17 Unseen Held-Out | Pretrained YOLOv8n | 0.8437 | 0.5614 | 0.6742 | 0.6310 | 0.3603 |
+| MOT17 Unseen Held-Out | Fine-tuned YOLOv8n | 0.6468 | 0.4296 | 0.5163 | 0.4284 | 0.2036 |
 
 ## Evaluation Metrics
 
@@ -240,7 +264,9 @@ QueueMonitoring/
 │   ├── MOT17/
 │   └── RetailQueue/
 ├── notebooks/
-│   └── 01_dataset_exploration.ipynb
+│   ├── 01_dataset_exploration.ipynb
+│   ├── 02_model_evaluation.ipynb
+│   └── 03_transfer_learning.ipynb
 ├── outputs/
 │   ├── ground_truth_demo.mp4
 │   ├── ground_truth_h264.mp4
@@ -271,7 +297,7 @@ source venv/bin/activate
 Install the required dependencies:
 
 ```bash
-python -m pip install numpy pandas matplotlib opencv-python jupyter ipykernel pyyaml ultralytics imageio-ffmpeg
+python -m pip install numpy pandas matplotlib opencv-python scipy jupyter ipykernel pyyaml ultralytics imageio-ffmpeg
 ```
 
 Download the datasets from their respective sources and place them inside the `datasets` directory.
@@ -280,8 +306,8 @@ Open the Jupyter notebook in VS Code, select the virtual environment as the kern
 
 ## Current Limitations
 
-- Detection experiments are currently based on pretrained YOLOv8 weights.
-- Formal object detection and tracking evaluations are pending.
+- RetailQueue contains only 5 static camera views; retail fine-tuning improves unseen indoor retail recall/mAP@50 but reduces cross-domain MOT17 accuracy.
+- Formal tracking evaluations (ByteTrack / BoT-SORT) are pending.
 - Higher inference resolutions may increase computational latency.
 - Existing datasets do not provide complete retail queue membership or waiting-time annotations.
 - Queue analytics will therefore be demonstrated using available footage and controlled simulated trajectories rather than validated against real-world customer waiting-time ground truth.
@@ -290,9 +316,9 @@ Open the Jupyter notebook in VS Code, select the virtual environment as the kern
 
 **In active development.**
 
-The initial dataset exploration, computer vision preprocessing and YOLOv8 inference implementations have been developed.
+Phases 1–5 (dataset exploration, OpenCV preprocessing, YOLOv8 inference, formal MOT17 evaluation, and RetailQueue transfer learning) are complete.
 
-The next milestone is formal object detection evaluation, followed by transfer learning and multi-object tracking.
+The next milestone is multi-object tracking (Phase 6).
 
 ## Academic Context
 
