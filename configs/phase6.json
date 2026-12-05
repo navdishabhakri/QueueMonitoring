@@ -1,0 +1,12 @@
+{
+  "phase": 6,
+  "mot_root": "datasets/MOT17/train",
+  "sequences": ["MOT17-02-FRCNN", "MOT17-05-FRCNN", "MOT17-09-FRCNN", "MOT17-10-FRCNN"],
+  "max_frames": null,
+  "detector": {"weights": "yolov8n.pt", "imgsz": 1280, "confidence": 0.01, "nms_iou": 0.7, "device": "cpu"},
+  "trackers": {"bytetrack": "configs/bytetrack.yaml", "botsort": "configs/botsort.yaml"},
+  "output": "outputs/phase6",
+  "cache_dir": "outputs/detection_cache",
+  "plots": true,
+  "video": false
+}
