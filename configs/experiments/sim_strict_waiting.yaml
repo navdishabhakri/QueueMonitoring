@@ -1,0 +1,5 @@
+# Sensitivity: stricter definition of "waiting" (6 s) - brief waits become passerby-like
+name: sim_strict_waiting
+seeds: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]
+scenario: {duration_s: 150, n_customers: 14, abandon_prob: 0.25}
+analytics: {behaviour: {min_wait_s: 6.0}}

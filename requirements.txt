@@ -1,0 +1,8 @@
+# Phase 8-9 (queue analytics) requirements. Merge with the detection/tracking
+# requirements (ultralytics, opencv-python, scipy, jupyter, ...) listed in README.md.
+numpy>=1.24
+pandas>=2.0
+matplotlib>=3.7
+pyyaml>=6.0
+streamlit>=1.30
+pytest>=7.4

@@ -1,0 +1,91 @@
+"""Command line interface.
+
+  python -m queue_analytics analyze    --tracks tracks.txt --config configs/default.yaml --out outputs/queue_analytics
+  python -m queue_analytics experiment --config configs/experiments/sim_baseline.yaml     --out outputs/queue_analytics
+"""
+from __future__ import annotations
+
+import argparse
+import json
+from pathlib import Path
+
+import matplotlib
+
+matplotlib.use("Agg")
+
+from .analytics import analyze_tracks
+from .config import load_config
+from .experiments import load_experiment, run_experiment, save_experiment_outputs
+from .io import load_tracks
+from .plots import plot_queue_timeline, plot_trajectories
+from .simulation import ScenarioConfig, apply_dropouts, simulate
+from .validation import evaluate_against_ground_truth
+from .zones import Zones
+
+
+def _save_result(res, out: Path, stem: str, gt_queue=None, frame_size=(1280, 720)) -> None:
+    fps = res.config.fps
+    out.mkdir(parents=True, exist_ok=True)
+    res.records.to_csv(out / f"{stem}_records.csv", index=False)
+    res.queue_timeline.to_csv(out / f"{stem}_queue_timeline.csv", index=False)
+    with open(out / f"{stem}_summary.json", "w") as fh:
+        json.dump(res.summary, fh, indent=2)
+    plot_queue_timeline(res.queue_timeline, gt_queue, fps).savefig(out / f"{stem}_queue_timeline.png", dpi=150)
+    plot_trajectories(res.features, res.records, Zones.from_config(res.config.zones),
+                      frame_size).savefig(out / f"{stem}_trajectories.png", dpi=150)
+
+
+def cmd_analyze(args) -> None:
+    cfg = load_config(args.config)
+    if args.fps:
+        cfg.fps = args.fps
+    res = analyze_tracks(load_tracks(args.tracks), cfg)
+    _save_result(res, Path(args.out), Path(args.tracks).stem)
+    print(json.dumps(res.summary, indent=2))
+
+
+def cmd_experiment(args) -> None:
+    exp = load_experiment(args.config)
+    df = run_experiment(exp)
+    save_experiment_outputs(df, args.out)
+    print(df.drop(columns=["experiment"]).round(3).to_string(index=False))
+    print("\nMEAN:\n" + df.mean(numeric_only=True).round(3).to_string())
+    if args.figures:                      # one representative run with plots
+        seed = exp.get("seeds", [0])[0]
+        sc = dict(exp.get("scenario", {}) or {})
+        for k in ("service_time_range", "patience_range", "stopper_pause_range"):
+            if k in sc:
+                sc[k] = tuple(sc[k])
+        sim = simulate(ScenarioConfig(seed=seed, **sc))
+        drop = exp.get("dropout", {}) or {}
+        tr = apply_dropouts(sim.tracks, drop.get("rate_per_s", 0.0),
+                            tuple(drop.get("len_range_s", (0.2, 0.6))), sim.config.fps, seed)
+        cfg = load_config(overrides=exp.get("analytics"))
+        cfg.fps = sim.config.fps
+        res = analyze_tracks(tr, cfg)
+        _save_result(res, Path(args.out), exp.get("name", "experiment"), sim.queue_length_gt)
+        m = evaluate_against_ground_truth(res, sim, cfg.fps)
+        m["confusion"].to_csv(Path(args.out) / f"{exp.get('name', 'experiment')}_confusion.csv")
+
+
+def main(argv=None) -> None:
+    ap = argparse.ArgumentParser(prog="queue_analytics", description=__doc__,
+                                 formatter_class=argparse.RawDescriptionHelpFormatter)
+    sub = ap.add_subparsers(dest="cmd", required=True)
+    a = sub.add_parser("analyze", help="run queue analytics on a MOT-format tracks file")
+    a.add_argument("--tracks", required=True)
+    a.add_argument("--config", default="configs/default.yaml")
+    a.add_argument("--fps", type=float, default=None)
+    a.add_argument("--out", default="outputs/queue_analytics")
+    a.set_defaults(func=cmd_analyze)
+    e = sub.add_parser("experiment", help="run a simulated validation experiment")
+    e.add_argument("--config", required=True)
+    e.add_argument("--out", default="outputs/queue_analytics")
+    e.add_argument("--figures", action="store_true", help="also save plots for the first seed")
+    e.set_defaults(func=cmd_experiment)
+    args = ap.parse_args(argv)
+    args.func(args)
+
+
+if __name__ == "__main__":
+    main()

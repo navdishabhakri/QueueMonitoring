@@ -1,0 +1,15 @@
+# Default analytics configuration. Override any key; unknown keys raise an error.
+fps: 25
+kinematics:
+  smooth_window: 5        # frames
+  speed_lag_frames: 5
+behaviour:
+  slow_speed_bh_s: 0.25   # body-heights/second below which a person counts as stationary
+  min_wait_s: 3.0
+  break_s: 1.2
+  exit_grace_s: 1.0
+  service_min_s: 1.0
+  lost_timeout_s: 2.0
+zones:                    # pixel polygons - redraw for each camera
+  queue_polygon:   [[250, 350], [900, 350], [900, 600], [250, 600]]
+  service_polygon: [[900, 350], [1100, 350], [1100, 600], [900, 600]]

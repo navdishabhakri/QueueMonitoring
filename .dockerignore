@@ -1,0 +1,7 @@
+datasets/
+outputs/
+notebooks/
+.git/
+__pycache__/
+*.mp4
+venv/

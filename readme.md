@@ -176,24 +176,24 @@ Multi-frame benchmark outputs require execution and verification.
 
 ### Phase 8 — Queue Analytics
 
-- [ ] Define polygon-based queue regions.
-- [ ] Extract pedestrian movement speed and direction.
-- [ ] Implement rule-based waiting-customer and passerby classification.
-- [ ] Develop a temporal customer state machine.
-- [ ] Estimate queue length and customer waiting time.
-- [ ] Implement queue abandonment detection.
-- [ ] Validate queue logic using controlled simulated trajectories.
+- [x] Define polygon-based queue regions.
+- [x] Extract pedestrian movement speed and direction.
+- [x] Implement rule-based waiting-customer and passerby classification.
+- [x] Develop a temporal customer state machine.
+- [x] Estimate queue length and customer waiting time.
+- [x] Implement queue abandonment detection.
+- [x] Validate queue logic using controlled simulated trajectories.
 
 ### Phase 9 — Portfolio and Deployment
 
-- [ ] Develop an interactive analytics dashboard.
-- [ ] Refactor notebook experiments into reusable Python modules.
-- [ ] Implement unit and integration tests.
-- [ ] Implement configuration management.
-- [ ] Add reproducible experiment configurations.
-- [ ] Containerize the application using Docker.
-- [ ] Document experimental results and limitations.
-- [ ] Create a final demonstration video.
+- [x] Develop an interactive analytics dashboard (`app/dashboard.py`).
+- [x] Refactor notebook experiments into reusable Python modules (`src/queue_analytics/`).
+- [x] Implement unit and integration tests (`tests/`).
+- [x] Implement configuration management (`configs/default.yaml`).
+- [x] Add reproducible experiment configurations (`configs/experiments/`).
+- [x] Containerize the application using Docker (`Dockerfile`).
+- [x] Document experimental results and limitations (`docs/PHASE_8_9_REPORT.md`).
+- [ ] Create a final demonstration video (script: `docs/DEMO_SCRIPT.md`).
 
 ## Preliminary Experimental Results
 
@@ -245,6 +245,29 @@ RetailQueue contained mixed box (`803`) and polygon (`1649`) labels across `5` s
 | RetailQueue Unseen Test (Camera C1) | Fine-tuned YOLOv8n | 0.7785 | 0.7605 | 0.7694 | 0.7155 | 0.3020 |
 | MOT17 Unseen Held-Out | Pretrained YOLOv8n | 0.8437 | 0.5614 | 0.6742 | 0.6310 | 0.3603 |
 | MOT17 Unseen Held-Out | Fine-tuned YOLOv8n | 0.6468 | 0.4296 | 0.5163 | 0.4284 | 0.2036 |
+
+### Phase 8 — Simulated Validation Results (mean of 10 seeds)
+
+| Experiment | Outcome accuracy | Wait-time MAE (s) | Queue-length MAE |
+|---|---:|---:|---:|
+| Baseline | 1.000 | 0.25 | 0.026 |
+| Short detection dropouts | 1.000 | 0.36 | 0.037 |
+| Busy queue + noisy boxes | 1.000 | 0.31 | 0.041 |
+| Stricter waiting definition (6 s) | 0.996 | 1.02 | 0.104 |
+| Long detection dropouts (2.5–4 s) | 0.885 | 3.44 | 0.158 |
+
+Validated on simulated trajectories only; no real waiting-time ground truth exists. See `docs/PHASE_8_9_REPORT.md`.
+
+### Usage
+
+```bash
+pip install -r requirements.txt
+python scripts/run_tests.py                       # or: pytest
+streamlit run app/dashboard.py                    # dashboard
+PYTHONPATH=src python -m queue_analytics analyze --tracks tracks.txt --config configs/default.yaml
+./scripts/run_all_experiments.sh                  # reproduce all validation results
+docker build -t queue-analytics . && docker run -p 8501:8501 queue-analytics
+```
 
 ## Evaluation Metrics
 
