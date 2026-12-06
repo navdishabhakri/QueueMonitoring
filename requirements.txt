@@ -1,1 +1,11 @@
 -e .[notebooks]
+
+numpy
+pandas
+matplotlib
+scipy
+opencv-python
+pyyaml
+imageio-ffmpeg
+streamlit
+pytest

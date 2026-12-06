@@ -1,0 +1,18 @@
+{
+  "n_tracks": 26,
+  "n_visits": 22,
+  "n_served": 12,
+  "n_abandoned": 2,
+  "n_passerby": 8,
+  "n_in_queue": 0,
+  "n_lost": 0,
+  "n_unresolved": 0,
+  "mean_wait_served_s": 4.680000000000001,
+  "median_wait_served_s": 3.56,
+  "max_wait_s": 12.04,
+  "mean_wait_abandoned_s": 8.04,
+  "abandonment_rate": 0.14285714285714285,
+  "max_queue_length": 3,
+  "mean_queue_length": 0.5603448275862069,
+  "duration_s": 129.88
+}

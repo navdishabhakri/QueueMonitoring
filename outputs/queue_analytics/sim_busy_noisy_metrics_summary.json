@@ -1,0 +1,30 @@
+{
+  "mean": {
+    "n_actors": 35.7,
+    "outcome_accuracy": 1.0,
+    "accuracy_served": 1.0,
+    "accuracy_abandoned": 1.0,
+    "accuracy_passerby": 1.0,
+    "false_alarm_outside": 0.0,
+    "wait_mae_s": 0.2906086956521739,
+    "wait_max_err_s": 2.056,
+    "queue_len_mae": 0.042319079856713876,
+    "queue_len_exact_frac": 0.958772571087738,
+    "queue_len_max_abs_err": 1.8,
+    "rows_removed": 586.7
+  },
+  "std": {
+    "n_actors": 0.45825756949558394,
+    "outcome_accuracy": 0.0,
+    "accuracy_served": 0.0,
+    "accuracy_abandoned": 0.0,
+    "accuracy_passerby": 0.0,
+    "false_alarm_outside": 0.0,
+    "wait_mae_s": 0.08362431993809089,
+    "wait_max_err_s": 0.967834696629543,
+    "queue_len_mae": 0.01253438855628731,
+    "queue_len_exact_frac": 0.012457713595966338,
+    "queue_len_max_abs_err": 0.4,
+    "rows_removed": 109.7679825814431
+  }
+}

@@ -1,0 +1,4 @@
+name: sim_baseline
+seeds: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]
+scenario: {duration_s: 150, n_customers: 14, abandon_prob: 0.25, jitter_px: 1.5}
+dropout: {rate_per_s: 0.0}

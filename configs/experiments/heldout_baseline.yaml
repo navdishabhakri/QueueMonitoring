@@ -1,0 +1,4 @@
+# Held-out seeds: never used while developing or tuning the rules (dev seeds were 0-9)
+name: heldout_baseline
+seeds: [100,101,102,103,104,105,106,107,108,109,110,111,112,113,114,115,116,117,118,119]
+scenario: {duration_s: 150, n_customers: 14, abandon_prob: 0.25, jitter_px: 1.5}
