@@ -16,9 +16,7 @@ __pycache__/
 # Jupyter cache
 .ipynb_checkpoints/
 
-# Generated videos
-outputs/*.mp4
-outputs/*.avi
+
 
 # Tracking caches and reproducible intermediate exports
 outputs/detection_cache/
