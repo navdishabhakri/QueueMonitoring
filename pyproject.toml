@@ -12,6 +12,7 @@ dependencies = ["numpy", "pandas", "matplotlib", "pyyaml"]
 [project.optional-dependencies]
 dashboard = ["streamlit"]
 dev = ["pytest"]
+video = ["opencv-python", "imageio-ffmpeg"]
 
 [tool.setuptools.packages.find]
 where = ["src"]

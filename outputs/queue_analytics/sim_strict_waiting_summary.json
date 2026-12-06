@@ -7,12 +7,12 @@
   "n_in_queue": 0,
   "n_lost": 0,
   "n_unresolved": 0,
-  "mean_wait_served_s": 7.892307692307692,
+  "mean_wait_served_s": 7.895384615384615,
   "median_wait_served_s": 8.92,
   "max_wait_s": 19.0,
   "mean_wait_abandoned_s": 9.0,
   "abandonment_rate": 0.07142857142857142,
   "max_queue_length": 3,
-  "mean_queue_length": 0.7834590667784297,
-  "duration_s": 143.12
+  "mean_queue_length": 0.8882203926535782,
+  "duration_s": 126.28
 }

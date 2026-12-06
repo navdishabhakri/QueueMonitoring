@@ -1,0 +1,4 @@
+name: heldout_busy_noisy
+seeds: [100,101,102,103,104,105,106,107,108,109,110,111,112,113,114,115,116,117,118,119]
+scenario: {duration_s: 200, n_customers: 24, abandon_prob: 0.35, jitter_px: 4.0, last_arrival_margin_s: 50}
+dropout: {rate_per_s: 0.1, len_range_s: [0.2, 0.6]}

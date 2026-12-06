@@ -164,9 +164,11 @@ def simulate(cfg: ScenarioConfig) -> SimulationResult:
                     a.state, a.service_done_f = "leave_right", f
                     server_busy = None
             elif a.state == "leave_right":
-                _step_towards(a, 1340.0, a.y, speed)
+                if _step_towards(a, 1340.0, a.y, speed):
+                    a.active = False                         # walked out of the scene
             elif a.state == "leave_up":
-                _step_towards(a, a.target[0], a.target[1], speed)
+                if _step_towards(a, a.target[0], a.target[1], speed):
+                    a.active = False
             elif a.state == "script":
                 if a.pause_left > 0:
                     a.pause_left -= 1
@@ -175,14 +177,12 @@ def simulate(cfg: ScenarioConfig) -> SimulationResult:
                     if _step_towards(a, tx, ty, speed):
                         a.waypoints.pop(0)
                         a.pause_left = pause
+                        if not a.waypoints and pause == 0:
+                            a.active = False                 # finished its route
         # emit observations
         for a in actors:
             if not a.active or a.spawn_f > f:
                 continue
-            if a.x < -90 or a.x > 1370 or a.y < 40:
-                if a.state in ("leave_right", "leave_up", "script") and f > a.spawn_f + 5:
-                    a.active = False
-                    continue
             h = cfg.body_h + rng.normal(0, 2.0)
             w = cfg.body_w + rng.normal(0, 1.5)
             fx = a.x + rng.normal(0, cfg.jitter_px)

@@ -23,6 +23,7 @@ ByteTrack / BoT-SORT tracks ──► foot point ──► zone membership ─�
 | `simulation.py` | Controlled trajectories with known ground truth (+ missed-detection injection) |
 | `validation.py` | Compares analytics output with simulated ground truth |
 | `experiments.py`, `cli.py` | Reproducible YAML-driven experiments and command line |
+| `render.py` | Annotated output video: every tracked ID with its state, wait timer, queue roster and event log |
 | `app/dashboard.py` | Streamlit dashboard |
 
 ## 2. Method
@@ -71,15 +72,26 @@ No real waiting-time labels exist for MOT17 or RetailQueue, so (as stated in the
 validated on simulated scenes where the true outcome and waiting time of each person are known. The simulator
 has a FIFO queue with a single server, walk-in, queue advancing, abandonment from mid-queue, walk-up customers,
 brief stoppers (stand < 3 s), people crossing the zone, people outside the zone, box jitter and injected
-missed detections. Each experiment is averaged over **10 seeds** (26 people per seed).
+missed detections. Results are averaged over 20 held-out seeds (26 people per seed, 36 in the busy scenario) and, separately, 10 development seeds.
+
+**Held-out seeds 100–119** (20 runs per scenario, never used while developing; headline results):
 
 | Experiment (`configs/experiments/`) | Outcome accuracy | Abandoned recall | Passerby accuracy | Wait MAE (s) | Queue-length MAE | Queue-length exact frames |
 |---|---:|---:|---:|---:|---:|---:|
-| `sim_baseline` | 1.000 | 1.000 | 1.000 | 0.25 | 0.026 | 97.4 % |
-| `sim_dropout` (0.2–0.6 s gaps) | 1.000 | 1.000 | 1.000 | 0.36 | 0.037 | 96.4 % |
-| `sim_busy_noisy` (24 customers, 4 px jitter, gaps) | 1.000 | 1.000 | 1.000 | 0.31 | 0.041 | 96.0 % |
-| `sim_strict_waiting` (`min_wait_s` = 6) | 0.996 | 0.917 | 1.000 | 1.02 | 0.104 | 89.8 % |
-| `sim_long_dropout` (2.5–4 s gaps) | 0.885 | 0.667 | 0.688 | 3.44 | 0.158 | 85.5 % |
+| `heldout_baseline` | 1.000 | 1.000 | 1.000 | 0.28 | 0.033 | 96.7 % |
+| `heldout_dropout` | 1.000 | 1.000 | 1.000 | 0.32 | 0.038 | 96.3 % |
+| `heldout_busy_noisy` | 1.000 | 1.000 | 1.000 | 0.37 | 0.053 | 94.9 % |
+| `heldout_long_dropout` | 0.869 | 0.618 | 0.681 | 2.48 | 0.148 | 86.7 % |
+
+**Development seeds 0–9** (10 runs per scenario; used while building and for sensitivity sweeps):
+
+| Experiment (`configs/experiments/`) | Outcome accuracy | Abandoned recall | Passerby accuracy | Wait MAE (s) | Queue-length MAE | Queue-length exact frames |
+|---|---:|---:|---:|---:|---:|---:|
+| `sim_baseline` | 1.000 | 1.000 | 1.000 | 0.25 | 0.028 | 97.2 % |
+| `sim_dropout` (0.2–0.6 s gaps) | 1.000 | 1.000 | 1.000 | 0.26 | 0.031 | 97.0 % |
+| `sim_busy_noisy` (24 customers, 4 px jitter, gaps) | 1.000 | 1.000 | 1.000 | 0.29 | 0.042 | 95.9 % |
+| `sim_strict_waiting` (`min_wait_s` = 6) | 0.996 | 0.917 | 1.000 | 1.01 | 0.113 | 89.0 % |
+| `sim_long_dropout` (2.5–4 s gaps) | 0.888 | 0.583 | 0.762 | 3.36 | 0.174 | 84.5 % |
 
 Reproduce with `./scripts/run_all_experiments.sh` (writes CSV/JSON/PNG to `outputs/queue_analytics/`).
 
@@ -91,7 +103,7 @@ Reproduce with `./scripts/run_all_experiments.sh` (writes CSV/JSON/PNG to `outpu
   abandonments** (unit-tested) — they appear as `lost` visits instead. This is the quantitative argument for
   Phase 7's track-recovery logic: better tracking directly improves queue analytics.
 * The remaining waiting-time error in the clean runs comes from waits shorter than `min_wait_s`
-  (e.g. a 2.84 s wait is reported as 0). This is a deliberate trade-off of the definition of "waiting";
+  (a wait of 2.8 s, for instance, is reported as 0). This is a deliberate trade-off of the definition of "waiting";
   `sim_strict_waiting` shows the sensitivity to it.
 
 ## 4. Limitations (state these honestly)
@@ -138,9 +150,10 @@ after redrawing `zones` in the config for that camera view.
 
 | Item | Status |
 |---|---|
+| Annotated output video (IDs, states, wait timers, queue roster) | Done: `python -m queue_analytics render ...` (`render.py`); output in `outputs/queue_analytics/queue_demo.mp4` |
 | Interactive analytics dashboard | Done: `app/dashboard.py` (Streamlit; needs a first run on your machine) |
 | Refactor notebook logic into modules | Done for Phase 8 logic in `src/queue_analytics/` (Phases 1–7 notebook code belongs to teammates) |
-| Unit and integration tests | Done: 31 tests in `tests/` (`python scripts/run_tests.py` or `pytest`) |
+| Unit and integration tests | Done: 36 tests in `tests/` (`python scripts/run_tests.py` or `pytest`) |
 | Configuration management | Done: `config.py` + `configs/default.yaml` |
 | Reproducible experiment configs | Done: `configs/experiments/*.yaml`, fixed seeds, `scripts/run_all_experiments.sh` |
 | Docker | Dockerfile written; **not built here** — run the build once yourself |

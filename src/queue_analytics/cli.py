@@ -19,6 +19,7 @@ from .experiments import load_experiment, run_experiment, save_experiment_output
 from .io import load_tracks
 from .plots import plot_queue_timeline, plot_trajectories
 from .simulation import ScenarioConfig, apply_dropouts, simulate
+from .render import render_video
 from .validation import evaluate_against_ground_truth
 from .zones import Zones
 
@@ -68,6 +69,25 @@ def cmd_experiment(args) -> None:
         m["confusion"].to_csv(Path(args.out) / f"{exp.get('name', 'experiment')}_confusion.csv")
 
 
+def cmd_render(args) -> None:
+    cfg = load_config(args.config)
+    if args.fps:
+        cfg.fps = args.fps
+    if args.simulate:
+        sim = simulate(ScenarioConfig(seed=args.seed))
+        tracks, frame_size = sim.tracks, (1280, 720)
+    else:
+        if not args.tracks:
+            raise SystemExit("render needs --tracks FILE (or --simulate for a synthetic demo)")
+        tracks, frame_size = load_tracks(args.tracks), (1280, 720)
+    res = analyze_tracks(tracks, cfg)
+    out = Path(args.out)
+    out.parent.mkdir(parents=True, exist_ok=True)
+    info = render_video(res, out, source=args.video, frame_size=frame_size, start_frame=args.start_frame,
+                        end_frame=args.end_frame, trail=args.trail, scale=args.scale, progress=True)
+    print(f"Wrote {out}  ({info['frames']} frames, {info['size'][0]}x{info['size'][1]}, {info['codec']})")
+
+
 def main(argv=None) -> None:
     ap = argparse.ArgumentParser(prog="queue_analytics", description=__doc__,
                                  formatter_class=argparse.RawDescriptionHelpFormatter)
@@ -83,6 +103,19 @@ def main(argv=None) -> None:
     e.add_argument("--out", default="outputs/queue_analytics")
     e.add_argument("--figures", action="store_true", help="also save plots for the first seed")
     e.set_defaults(func=cmd_experiment)
+    r = sub.add_parser("render", help="write an annotated video: IDs, states, wait timers, queue roster")
+    r.add_argument("--tracks", help="MOT-format tracks file (omit with --simulate)")
+    r.add_argument("--video", help="source video file OR folder of frames (e.g. MOT17 .../img1); omit for a plain canvas")
+    r.add_argument("--simulate", action="store_true", help="render a simulated scene instead of --tracks")
+    r.add_argument("--seed", type=int, default=100)
+    r.add_argument("--config", default="configs/default.yaml")
+    r.add_argument("--fps", type=float, default=None)
+    r.add_argument("--start-frame", type=int, default=None)
+    r.add_argument("--end-frame", type=int, default=None)
+    r.add_argument("--trail", type=int, default=45, help="trail length in frames")
+    r.add_argument("--scale", type=float, default=1.0, help="e.g. 0.5 for a smaller file")
+    r.add_argument("--out", default="outputs/queue_analytics/queue_demo.mp4")
+    r.set_defaults(func=cmd_render)
     args = ap.parse_args(argv)
     args.func(args)
 

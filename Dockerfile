@@ -4,8 +4,8 @@ ENV PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1 PYTHONPATH=/app/src \
     MPLBACKEND=Agg
 
 WORKDIR /app
-COPY requirements.txt .
-RUN pip install --no-cache-dir -r requirements.txt
+COPY requirements-queue.txt .
+RUN pip install --no-cache-dir -r requirements-queue.txt
 
 COPY src ./src
 COPY app ./app
@@ -21,3 +21,5 @@ HEALTHCHECK CMD python -c "import urllib.request; urllib.request.urlopen('http:/
 #   docker run --rm -v $PWD/outputs:/app/outputs queue-analytics \
 #       python -m queue_analytics experiment --config configs/experiments/sim_baseline.yaml --figures
 CMD ["streamlit", "run", "app/dashboard.py", "--server.port=8501", "--server.address=0.0.0.0"]
+#   docker run --rm -v $PWD/outputs:/app/outputs queue-analytics \
+#       python -m queue_analytics render --simulate --seed 100 --out outputs/queue_analytics/queue_demo.mp4
