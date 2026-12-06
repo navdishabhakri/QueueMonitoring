@@ -1,0 +1,20 @@
+{
+  "phase": 7,
+  "mot_root": "datasets/MOT17/train",
+  "sequences": ["MOT17-02-FRCNN", "MOT17-05-FRCNN", "MOT17-09-FRCNN", "MOT17-10-FRCNN"],
+  "max_frames": null,
+  "detector": {"weights": "yolov8n.pt", "imgsz": 1280, "confidence": 0.01, "nms_iou": 0.7, "device": "cpu"},
+  "trackers": {"bytetrack": "configs/bytetrack.yaml", "botsort": "configs/botsort.yaml"},
+  "variants": ["standard", "buffered", "improved"],
+  "improved_track_buffer": 60,
+  "gap_durations": [1, 5, 15, 30],
+  "gap_first_frame": 31,
+  "gap_period": 120,
+  "image_conditions": [{"name": "low_light", "brightness": 0.4}, {"name": "blur", "blur_kernel": 9}],
+  "recovery": {"max_gap": 30, "history": 5, "min_history": 2, "min_iou": 0.1, "max_center_distance": 0.75, "max_size_ratio": 2.0},
+  "recovery_window": 30,
+  "output": "outputs/phase7",
+  "cache_dir": "outputs/detection_cache",
+  "plots": true,
+  "video": false
+}

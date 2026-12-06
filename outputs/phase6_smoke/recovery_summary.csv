@@ -1,0 +1,9 @@
+scenario,tracker,sequence,event_type,events,eligible_events,reacquired,same_identity,identity_recovery_rate,reacquisition_rate,mean_recovery_delay_frames
+clean,bytetrack,MOT17-02-FRCNN,natural,4,1,1,1,1.0,1.0,0.0
+clean,bytetrack,MOT17-02-FRCNN,artificial,0,0,0,0,,,
+clean,botsort,MOT17-02-FRCNN,natural,4,1,1,1,1.0,1.0,0.0
+clean,botsort,MOT17-02-FRCNN,artificial,0,0,0,0,,,
+clean,bytetrack,COMBINED,natural,4,1,1,1,1.0,1.0,0.0
+clean,bytetrack,COMBINED,artificial,0,0,0,0,,,
+clean,botsort,COMBINED,natural,4,1,1,1,1.0,1.0,0.0
+clean,botsort,COMBINED,artificial,0,0,0,0,,,
