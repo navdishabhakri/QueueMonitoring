@@ -16,9 +16,20 @@ __pycache__/
 # Jupyter cache
 .ipynb_checkpoints/
 
-# Generated videos
-outputs/*.mp4
-outputs/*.avi
+
+
+# Tracking caches and reproducible intermediate exports
+outputs/detection_cache/
+outputs/**/evaluation_gt/
+outputs/**/trackers/
+outputs/**/configs/
+outputs/phase7_smoke/**/trajectories/
+outputs/**/trajectories/*.mp4
+outputs/**/trajectories/**/*.mp4
+*.egg-info/
+build/
+.cache/
+Ultralytics/
 
 # macOS
 .DS_Store

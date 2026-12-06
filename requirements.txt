@@ -1,16 +1,11 @@
-# Whole-project requirements (Phases 1-9). Matches the install line in README.md,
-# plus what Phases 8-9 add (streamlit, pytest).
-numpy>=1.24
-pandas>=2.0
-matplotlib>=3.7
-scipy>=1.10
-opencv-python>=4.8
-pyyaml>=6.0
-ultralytics>=8.0          # YOLOv8 + ByteTrack/BoT-SORT (pulls in torch, torchvision)
-imageio-ffmpeg>=0.4       # H.264 video encoding
-jupyter
-ipykernel
-streamlit>=1.30           # Phase 9 dashboard
-pytest>=7.4
-# Not on PyPI - only needed if you run the HOTA/IDF1/MOTA evaluation in Phase 6:
-#   pip install git+https://github.com/JonathonLuiten/TrackEval.git
+-e .[notebooks]
+
+numpy
+pandas
+matplotlib
+scipy
+opencv-python
+pyyaml
+imageio-ffmpeg
+streamlit
+pytest

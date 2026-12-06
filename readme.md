@@ -31,9 +31,9 @@ Rather than simply integrating existing computer vision models, the project focu
 | PyTorch | Deep learning |
 | Ultralytics | Model inference and training |
 | Jupyter Notebook | Experimentation and analysis |
-| ByteTrack | Planned multi-object tracking |
-| BoT-SORT | Planned tracking comparison |
-| TrackEval | Planned tracking evaluation |
+| ByteTrack | Multi-object tracking |
+| BoT-SORT | Tracking comparison with camera-motion compensation |
+| TrackEval | Official MOT17 tracking evaluation |
 
 ## Datasets
 
@@ -158,42 +158,44 @@ Multi-frame benchmark outputs require execution and verification.
 
 ### Phase 6 — Multi-Object Tracking
 
-- [ ] Integrate ByteTrack.
-- [ ] Integrate BoT-SORT.
-- [ ] Maintain consistent pedestrian identities across frames.
-- [ ] Extract and visualize pedestrian trajectories.
-- [ ] Evaluate tracking using HOTA, IDF1 and MOTA.
-- [ ] Compare identity switches and processing speed.
+- [x] Integrate ByteTrack.
+- [x] Integrate BoT-SORT.
+- [x] Maintain pedestrian identities across consecutive frames.
+- [x] Extract and visualize pedestrian trajectories.
+- [x] Evaluate tracking using HOTA, IDF1 and MOTA.
+- [x] Compare identity switches and processing speed.
 
 ### Phase 7 — Robustness Engineering
 
-- [ ] Investigate tracking failures under natural occlusion.
-- [ ] Simulate temporary detection failures.
-- [ ] Evaluate tracking recovery across different detection-gap durations.
-- [ ] Develop short-term trajectory-based recovery logic.
-- [ ] Evaluate robustness under low lighting and image blur.
-- [ ] Compare standard and improved tracking configurations.
+- [x] Investigate tracking failures under natural occlusion.
+- [x] Simulate temporary detection failures.
+- [x] Evaluate tracking recovery across different detection-gap durations.
+- [x] Develop short-term trajectory-based recovery logic.
+- [x] Evaluate robustness under low lighting and image blur.
+- [x] Compare standard, buffered-only and trajectory-recovery configurations.
+
+Phases 6 and 7 are implemented and verified on a 90-frame MOT17 pilot. Complete validation and held-out tracking benchmarks remain pending; the pilot does not establish general performance or robustness gains.
 
 ### Phase 8 — Queue Analytics
 
-- [x] Define polygon-based queue regions.
-- [x] Extract pedestrian movement speed and direction.
-- [x] Implement rule-based waiting-customer and passerby classification.
-- [x] Develop a temporal customer state machine.
-- [x] Estimate queue length and customer waiting time.
-- [x] Implement queue abandonment detection.
-- [x] Validate queue logic using controlled simulated trajectories.
+- [ ] Define polygon-based queue regions.
+- [ ] Extract pedestrian movement speed and direction.
+- [ ] Implement rule-based waiting-customer and passerby classification.
+- [ ] Develop a temporal customer state machine.
+- [ ] Estimate queue length and customer waiting time.
+- [ ] Implement queue abandonment detection.
+- [ ] Validate queue logic using controlled simulated trajectories.
 
 ### Phase 9 — Portfolio and Deployment
 
-- [x] Develop an interactive analytics dashboard (`app/dashboard.py`).
-- [x] Refactor notebook experiments into reusable Python modules (`src/queue_analytics/`).
-- [x] Implement unit and integration tests (`tests/`).
-- [x] Implement configuration management (`configs/default.yaml`).
-- [x] Add reproducible experiment configurations (`configs/experiments/`).
-- [x] Containerize the application using Docker (`Dockerfile`).
-- [x] Document experimental results and limitations (`docs/PHASE_8_9_REPORT.md`).
-- [ ] Create a final demonstration video (script: `docs/DEMO_SCRIPT.md`).
+- [ ] Develop an interactive analytics dashboard.
+- [ ] Refactor notebook experiments into reusable Python modules.
+- [ ] Implement unit and integration tests.
+- [ ] Implement configuration management.
+- [ ] Add reproducible experiment configurations.
+- [ ] Containerize the application using Docker.
+- [ ] Document experimental results and limitations.
+- [ ] Create a final demonstration video.
 
 ## Preliminary Experimental Results
 
@@ -246,28 +248,18 @@ RetailQueue contained mixed box (`803`) and polygon (`1649`) labels across `5` s
 | MOT17 Unseen Held-Out | Pretrained YOLOv8n | 0.8437 | 0.5614 | 0.6742 | 0.6310 | 0.3603 |
 | MOT17 Unseen Held-Out | Fine-tuned YOLOv8n | 0.6468 | 0.4296 | 0.5163 | 0.4284 | 0.2036 |
 
-### Phase 8 — Simulated Validation Results (mean of 10 seeds)
+### Phases 6 and 7 — Tracking and Robustness Pilot
 
-| Experiment | Outcome accuracy | Wait-time MAE (s) | Queue-length MAE |
-|---|---:|---:|---:|
-| Baseline | 1.000 | 0.25 | 0.026 |
-| Short detection dropouts | 1.000 | 0.36 | 0.037 |
-| Busy queue + noisy boxes | 1.000 | 0.31 | 0.041 |
-| Stricter waiting definition (6 s) | 0.996 | 1.02 | 0.104 |
-| Long detection dropouts (2.5–4 s) | 0.885 | 3.44 | 0.158 |
+The first 90 consecutive frames of `MOT17-02-FRCNN` were processed with pretrained YOLOv8n at `imgsz=640`, detector confidence `0.01`, and fixed tracker thresholds. These are execution pilots, separate from the complete-sequence, 1280-resolution configurations.
 
-Validated on simulated trajectories only; no real waiting-time ground truth exists. See `docs/PHASE_8_9_REPORT.md`.
+| Tracker | HOTA | IDF1 | MOTA | Identity Switches |
+|---|---:|---:|---:|---:|
+| ByteTrack | 0.3522 | 0.3388 | 0.1531 | 6 |
+| BoT-SORT (without appearance ReID) | 0.3610 | 0.3518 | 0.1471 | 5 |
 
-### Usage
+Phase 7 ran 42 comparisons: two trackers, three variants, and seven scenarios (clean, detection gaps of 1/5/15/30 frames, intensity scaling to 0.4, and 9×9 Gaussian blur). Longer native buffers and trajectory recovery had mixed effects. Recovery did not improve the pilot's 30-frame-gap same-identity recovery rate: ByteTrack preserved 2 of 6 eligible identities and BoT-SORT preserved 2 of 5 across all three variants. Only one natural occlusion event per configuration had a pre-occlusion match, so natural-occlusion recovery rates have very limited support.
 
-```bash
-pip install -r requirements.txt
-python scripts/run_tests.py                       # or: pytest
-streamlit run app/dashboard.py                    # dashboard
-PYTHONPATH=src python -m queue_analytics analyze --tracks tracks.txt --config configs/default.yaml
-./scripts/run_all_experiments.sh                  # reproduce all validation results
-docker build -t queue-analytics . && docker run -p 8501:8501 queue-analytics
-```
+Results: [Phase 6 metrics](outputs/phase6_smoke/tracking_metrics.csv), [Phase 7 metrics](outputs/phase7_smoke/tracking_metrics.csv), [recovery event summary](outputs/phase7_smoke/recovery_summary.csv), and [robustness comparison](outputs/phase7_smoke/robustness_comparison.png).
 
 ## Evaluation Metrics
 
@@ -289,7 +281,9 @@ QueueMonitoring/
 ├── notebooks/
 │   ├── 01_dataset_exploration.ipynb
 │   ├── 02_model_evaluation.ipynb
-│   └── 03_transfer_learning.ipynb
+│   ├── 03_transfer_learning.ipynb
+│   ├── 04_multi_object_tracking.ipynb
+│   └── 05_robustness_engineering.ipynb
 ├── outputs/
 │   ├── ground_truth_demo.mp4
 │   ├── ground_truth_h264.mp4
@@ -299,8 +293,10 @@ QueueMonitoring/
 │   ├── baseline_metrics.csv
 │   ├── resolution_summary.csv
 │   └── baseline_count_comparison.png
-├── src/
-├── tests/
+├── configs/                   # Tracker YAMLs and phase 6/7 experiment JSON
+├── src/queue_monitoring/      # Tracking, recovery, evaluation, and visualization
+├── tests/                    # Behavioral and real-tracker integration checks
+├── pyproject.toml
 ├── requirements.txt
 ├── .gitignore
 └── README.md
@@ -317,20 +313,58 @@ python3 -m venv venv
 source venv/bin/activate
 ```
 
-Install the required dependencies:
+Install the project and notebook dependencies (Python 3.10 or newer):
 
 ```bash
-python -m pip install numpy pandas matplotlib opencv-python scipy jupyter ipykernel pyyaml ultralytics imageio-ffmpeg
+python -m pip install -r requirements.txt
 ```
 
 Download the datasets from their respective sources and place them inside the `datasets` directory.
 
 Open the Jupyter notebook in VS Code, select the virtual environment as the kernel and execute the cells sequentially.
 
+On Windows, create the environment with `python -m venv .venv` and activate it with `.\.venv\Scripts\Activate.ps1`. Install the PyTorch build appropriate for your CPU or CUDA environment before installing the project when a specific build is needed. The first experiment downloads `yolov8n.pt` unless those weights already exist in the repository root.
+
+### Run Phases 6 and 7
+
+The notebooks [04_multi_object_tracking.ipynb](notebooks/04_multi_object_tracking.ipynb) and [05_robustness_engineering.ipynb](notebooks/05_robustness_engineering.ipynb) explain the protocol and inspect exported results. The same experiments run from the repository root:
+
+```bash
+python -m queue_monitoring.experiments --config configs/phase6.json
+python -m queue_monitoring.experiments --config configs/phase7.json
+```
+
+The default configurations process complete validation sequences (02, 05, 09, 10) at resolution 1280. To reproduce the checked-in pilots:
+
+```bash
+python -m queue_monitoring.experiments --config configs/phase6.json --sequences MOT17-02-FRCNN --max-frames 90 --imgsz 640 --output outputs/phase6_smoke --video
+python -m queue_monitoring.experiments --config configs/phase7.json --sequences MOT17-02-FRCNN --max-frames 90 --imgsz 640 --output outputs/phase7_smoke
+```
+
+`--max-frames` selects a consecutive prefix. Phase 7 requires enough frames to finish the longest configured gap and observe its recovery. Use `--device 0` for a compatible CUDA device. After fixing settings using validation footage, use `--sequences MOT17-04-FRCNN MOT17-11-FRCNN MOT17-13-FRCNN` with a separate output directory for held-out evaluation. Do not evaluate multiple detector suffixes for the same scene.
+
+Experiments export official MOT-format tracks, footpoint trajectory CSVs, visibility and recovery diagnostics, comparison plots, and manifests containing effective configurations, sequence lengths, package versions, and the detector weight hash. Optional videos draw observed boxes, IDs, and recent trajectories. Raw tracks, detection caches, generated videos, and bulky phase 7 trajectory intermediates are ignored by Git and regenerated by the commands above.
+
+Both trackers share identical cached detections; low-score detections remain available for second-stage association. BoT-SORT uses sparse optical-flow camera compensation without appearance ReID. Official TrackEval performs MOT17 distractor preprocessing and combines sequence metrics correctly. Internal boxes use zero-based XYXY coordinates; MOT exports restore one-based origins.
+
+Robustness variants are `standard` (30-frame native buffer at 30 FPS), `buffered` (60-frame buffer), and `improved` (60-frame buffer plus bounded, online constant-velocity identity stitching). Native buffers scale with sequence FPS. Recovery uses only past observations, applies one-to-one overlap/distance/size gating, and emits observed boxes. Global detection outages advance tracker state on every frame. Low-light and blur experiments rerun inference on transformed images.
+
+Recovery diagnostics count every bracketed GT event and report how many had a pre-gap match. Same-identity recovery rates divide by those eligible events, including failed recoveries; zero eligible events gives an undefined rate. Natural events are annotated visibility runs below 0.3. These framewise IoU diagnostics are separate from official CLEAR identity-switch counts.
+
+`tracker_fps` measures association and camera compensation; `compute_fps` adds warmed detector inference and recovery. Cached detector timings are reused. Image I/O, transforms, exports, and evaluation are excluded, so these values are compute estimates rather than live-camera throughput. Machine-specific timing differences are expected when rerunning.
+
+Run the behavioral and integration checks:
+
+```bash
+python -m unittest discover -s tests -v
+```
+
 ## Current Limitations
 
 - RetailQueue contains only 5 static camera views; retail fine-tuning improves unseen indoor retail recall/mAP@50 but reduces cross-domain MOT17 accuracy.
-- Formal tracking evaluations (ByteTrack / BoT-SORT) are pending.
+- Complete-sequence validation and held-out tracking evaluations are pending; checked-in tracking results cover a 90-frame pilot only.
+- Trajectory stitching can merge nearby people or fail after camera motion and direction changes; the pilot shows mixed effects.
+- Synthetic global detection outages, darkness, and Gaussian blur do not reproduce every real-world occlusion or lighting condition.
 - Higher inference resolutions may increase computational latency.
 - Existing datasets do not provide complete retail queue membership or waiting-time annotations.
 - Queue analytics will therefore be demonstrated using available footage and controlled simulated trajectories rather than validated against real-world customer waiting-time ground truth.
@@ -339,9 +373,9 @@ Open the Jupyter notebook in VS Code, select the virtual environment as the kern
 
 **In active development.**
 
-Phases 1–5 (dataset exploration, OpenCV preprocessing, YOLOv8 inference, formal MOT17 evaluation, and RetailQueue transfer learning) are complete.
+Phases 1–5 (dataset exploration, OpenCV preprocessing, YOLOv8 inference, formal MOT17 evaluation, and RetailQueue transfer learning) are complete. Phases 6–7 (multi-object tracking and robustness engineering) are implemented, tested, and verified on a short MOT17 pilot. Complete tracking benchmarks remain pending.
 
-The next milestone is multi-object tracking (Phase 6).
+The next implementation milestone is queue analytics (Phase 8).
 
 ## Academic Context
 
