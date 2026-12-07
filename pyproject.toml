@@ -5,7 +5,8 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "queue-monitoring"
 version = "0.1.0"
-description = "Reproducible pedestrian tracking and robustness experiments"
+description = "Retail queue video analytics and reproducible pedestrian tracking experiments"
+readme = "readme.md"
 requires-python = ">=3.10"
 dependencies = [
   "numpy>=1.24,<3",
@@ -20,6 +21,9 @@ dependencies = [
 ]
 
 [project.optional-dependencies]
+demo = ["imageio-ffmpeg>=0.5,<1"]
+dashboard = ["streamlit>=1.30,<2"]
+test = ["pytest>=7.4,<10"]
 notebooks = ["jupyter>=1", "ipykernel>=6", "nbformat>=5", "imageio-ffmpeg>=0.5"]
 
 [project.scripts]

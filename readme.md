@@ -1,5 +1,44 @@
 # QueueMonitoring — Intelligent Retail Queue Analytics
 
+## Run the checkout video demo (Windows)
+
+After installing `requirements.txt` into `.venv`, run this from the repository root:
+
+```powershell
+.\.venv\Scripts\python.exe -m queue_analytics video
+```
+
+The command downloads a verified checkout sample and YOLOv8n weights if missing,
+detects and tracks people, analyses the configured checkout lane, and opens the
+actual footage with boxes, IDs, waiting timers, queue length and outcome statistics.
+Press **Space** to pause/resume, **R** to replay, or **Q/Esc** to close. The last
+frame stays open so the results can be inspected. Repeat runs reuse verified tracks.
+
+The first run analyses the recording before playback. Statistics use the project's
+offline queue rules; service is inferred from time at the counter, and waiting times
+cover the observed portion of the clip. The sample is approximately **11 seconds,
+1280×720, 15 FPS**, focused on register 2. It uses the standard **3-second minimum
+wait**, with detector NMS IoU 0.5 to suppress duplicate boxes on the partially
+occluded customer. It illustrates a customer waiting and
+moving to the counter; it is not a benchmark or an abandonment test.
+
+Source: [Retail.mp4, uploaded by Obinna Iheanachor](https://github.com/ObinnaIheanachor/Smart-Queue-Monitoring-System/blob/47885fe20ca923c938053e6cb27f3280f0d31853/original_videos/Retail.mp4),
+also linked by [Roboflow's retail queue tutorial](https://roboflow.com/blog/monitor-retail-queues).
+The upstream repository labels its software MIT; a separate footage licence is not
+stated. The download source, revision and SHA-256 are retained in `datasets/demo/source.json`.
+
+Outputs are saved under `outputs/video_demo/`: `annotated.mp4`, `tracks.csv`,
+`customer_records.csv`, `queue_timeline.csv`, `summary.json`, and the run manifest.
+Use `--no-window` to generate the files without opening a desktop window. To force
+new detection/tracking, use `--force`.
+
+For another video, supply its path and redraw its queue/service regions in a
+separate configuration; the sample's regions are camera-specific:
+
+```powershell
+.\.venv\Scripts\python.exe -m queue_analytics video --video path\to\video.mp4 --config configs\your_camera.yaml
+```
+
 ## Project Overview
 
 QueueMonitoring is a computer vision and machine learning project designed to automate pedestrian detection, multi-object tracking and retail queue monitoring using surveillance footage.

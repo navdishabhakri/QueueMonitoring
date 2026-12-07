@@ -13,6 +13,6 @@
   "mean_wait_abandoned_s": 8.133333333333333,
   "abandonment_rate": 0.25,
   "max_queue_length": 3,
-  "mean_queue_length": 0.9012823614807646,
+  "mean_queue_length": 0.8998306315025405,
   "duration_s": 165.28
 }

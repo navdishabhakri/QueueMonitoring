@@ -7,6 +7,7 @@ venv311/
 
 # Model weights and training artifacts
 *.pt
+!best.pt
 runs/
 
 # Python cache
@@ -37,3 +38,25 @@ Ultralytics/
 # Environment variables and credentials
 .env
 .env.*
+Project-GroupReport.md
+report-assets/architecture.png
+report-assets/dataset_mot.png
+report-assets/dataset_retail.png
+report-assets/detection_analysis.png
+report-assets/queue_demo_frame.png
+report-assets/queue_results.png
+report-assets/queue_timeline.png
+report-assets/training_analysis.png
+report-assets/real_video_overlay.jpg
+
+# Public demo footage is downloaded and hash-verified by the video command.
+datasets/demo/*.mp4
+datasets/demo/preview_*.jpg
+
+# Local verification, packaging, and reproducible demo cache.
+.pytest_cache/
+dist/
+outputs/video_demo/tracking_cache.json
+outputs/video_playlist/**/tracking_cache.json
+outputs/retail_demo/tracking_cache.json
+outputs/retail_baseline/tracking_cache.json

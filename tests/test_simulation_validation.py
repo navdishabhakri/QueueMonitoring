@@ -65,3 +65,65 @@ def test_unknown_scenario_key_rejected():
     except KeyError:
         return
     raise AssertionError("unknown scenario key must raise")
+
+
+def test_short_final_dropout_is_censored_but_expired_track_is_lost():
+    import pandas as pd
+    from queue_analytics.io import MOT_COLUMNS
+
+    rows = [(f, tid, 470, 270, 60, 180, .9)
+            for tid, end in [(1, 100), (2, 99)] for f in range(1, end+1)]
+    tracks = pd.DataFrame(rows, columns=MOT_COLUMNS)
+    res = analyze_tracks(tracks, AnalyticsConfig())
+    assert res.records.set_index("track_id")["outcome"].to_dict() == {1: "in_queue", 2: "in_queue"}
+    res = analyze_tracks(tracks, AnalyticsConfig(), end_frame=160)
+    assert set(res.records["outcome"]) == {"lost"}
+
+
+def test_explicit_video_end_cannot_precede_observations():
+    sim = simulate(ScenarioConfig(seed=0, duration_s=60, n_customers=5))
+    try:
+        analyze_tracks(sim.tracks, AnalyticsConfig(), end_frame=1)
+    except ValueError:
+        return
+    raise AssertionError("end_frame before observations must raise")
+
+
+def test_walk_up_service_does_not_count_as_a_waiting_customer():
+    import pandas as pd
+    from queue_analytics.io import MOT_COLUMNS
+
+    tracks = pd.DataFrame([(f, 1, 970, 270, 60, 180, .9) for f in range(1, 101)], columns=MOT_COLUMNS)
+    result = analyze_tracks(tracks, AnalyticsConfig())
+    assert result.summary["n_served"] == 1
+    assert result.records.iloc[0].wait_time_s == 0
+    assert result.summary["max_queue_length"] == 0
+    assert (result.queue_timeline.queue_length == 0).all()
+
+
+def test_customer_can_abandon_then_return_for_service_under_same_id():
+    import pandas as pd
+    from queue_analytics.io import MOT_COLUMNS
+
+    rows, frame = [], 0
+    for count, x in [(50, 500), (30, 100), (50, 500), (30, 1000)]:
+        for _ in range(count):
+            frame += 1
+            rows.append((frame, 1, x-30, 270, 60, 180, .9))
+    result = analyze_tracks(pd.DataFrame(rows, columns=MOT_COLUMNS), AnalyticsConfig(fps=10))
+    assert result.records.outcome.tolist() == ["abandoned", "served"]
+    assert result.records.visit.tolist() == [0, 1]
+
+
+def test_customer_can_finish_service_then_return_but_is_not_counted_twice_at_counter():
+    import pandas as pd
+    from queue_analytics.io import MOT_COLUMNS
+
+    rows, frame = [], 0
+    for count, x in [(50, 500), (30, 1000), (30, 100), (50, 500), (30, 1000)]:
+        for _ in range(count):
+            frame += 1
+            rows.append((frame, 1, x-30, 270, 60, 180, .9))
+    result = analyze_tracks(pd.DataFrame(rows, columns=MOT_COLUMNS), AnalyticsConfig(fps=10))
+    assert result.records.outcome.tolist() == ["served", "served"]
+    assert result.records.visit.tolist() == [0, 1]

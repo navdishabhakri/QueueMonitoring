@@ -1,0 +1,4 @@
+track_id,visit,outcome,entry_frame,exit_frame,wait_start_frame,wait_end_frame,service_start_frame,wait_time_s,dwell_time_s
+1,0,served,1,21,6.0,6.0,6.0,0.0,1.3333333333333333
+33,0,passerby,342,378,,,,,2.4
+41,0,lost,393,403,,,,,0.6666666666666666

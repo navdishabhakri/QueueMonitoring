@@ -1,0 +1,69 @@
+{
+  "source": {
+    "title": "cr.mp4 - extended retail checkout CCTV",
+    "uploader": "Srijan-Singh-2503 / queue-monitoring-system",
+    "source_page": "https://github.com/Srijan-Singh-2503/queue-monitoring-system/blob/1f6daafdd8eb8adfe60dc7d256c3247d298f9879/sample_videos/cr.mp4",
+    "download_url": "https://raw.githubusercontent.com/Srijan-Singh-2503/queue-monitoring-system/1f6daafdd8eb8adfe60dc7d256c3247d298f9879/sample_videos/cr.mp4",
+    "sha256": "15a7373d2669f3edb00215ca27379f18f17f9e338452a90158a819d18a20af02",
+    "license_note": "Third-party CCTV footage; no separate footage licence is stated. Preserve source attribution."
+  },
+  "weights_file": "best.pt",
+  "weights_sha256": "6b99db55d998d2aa8238a2efd3316ee0b3c1f873119555c2530b50f013c1def9",
+  "annotated_sha256": "e8e379b30e81d566a7827d0498b5ef312cc4aa49779786edb148ee4138ebe3c6",
+  "summary": {
+    "n_tracks": 245,
+    "n_visits": 29,
+    "n_served": 6,
+    "n_abandoned": 2,
+    "n_passerby": 9,
+    "n_in_queue": 1,
+    "n_lost": 11,
+    "n_unresolved": 0,
+    "mean_wait_served_s": 20.07777777777778,
+    "median_wait_served_s": 7.2333333333333325,
+    "max_wait_s": 74.53333333333333,
+    "mean_wait_abandoned_s": 10.133333333333333,
+    "abandonment_rate": 0.25,
+    "max_queue_length": 4,
+    "mean_queue_length": 0.8557413600891862,
+    "duration_s": 298.93333333333334,
+    "lanes": {
+      "lane_2": {
+        "n_tracks": 10,
+        "n_visits": 10,
+        "n_served": 2,
+        "n_abandoned": 0,
+        "n_passerby": 2,
+        "n_in_queue": 1,
+        "n_lost": 5,
+        "n_unresolved": 0,
+        "mean_wait_served_s": 18.099999999999998,
+        "median_wait_served_s": 18.099999999999998,
+        "max_wait_s": 35.333333333333336,
+        "mean_wait_abandoned_s": null,
+        "abandonment_rate": 0.0,
+        "max_queue_length": 2,
+        "mean_queue_length": 0.3237458193979933,
+        "duration_s": 298.93333333333334
+      },
+      "right": {
+        "n_tracks": 16,
+        "n_visits": 19,
+        "n_served": 4,
+        "n_abandoned": 2,
+        "n_passerby": 7,
+        "n_in_queue": 0,
+        "n_lost": 6,
+        "n_unresolved": 0,
+        "mean_wait_served_s": 21.066666666666666,
+        "median_wait_served_s": 4.866666666666666,
+        "max_wait_s": 74.53333333333333,
+        "mean_wait_abandoned_s": 10.133333333333333,
+        "abandonment_rate": 0.3333333333333333,
+        "max_queue_length": 2,
+        "mean_queue_length": 0.5319955406911928,
+        "duration_s": 298.93333333333334
+      }
+    }
+  }
+}

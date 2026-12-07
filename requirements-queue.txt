@@ -1,10 +1,10 @@
 # Lightweight: only what the queue analytics, dashboard and video renderer need
 # (no PyTorch / Ultralytics). Used by the Dockerfile.
-numpy>=1.24
-pandas>=2.0
-matplotlib>=3.7
-pyyaml>=6.0
-opencv-python-headless>=4.8
-imageio-ffmpeg>=0.4
-streamlit>=1.30
-pytest>=7.4
+numpy>=1.24,<3
+pandas>=2.0,<3
+matplotlib>=3.7,<4
+pyyaml>=6.0,<7
+opencv-python-headless>=4.8,<6
+imageio-ffmpeg>=0.5,<1
+streamlit>=1.30,<2
+pytest>=7.4,<10

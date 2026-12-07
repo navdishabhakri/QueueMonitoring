@@ -1,0 +1,99 @@
+{
+  "input": "D:\\QueueMonitoring\\datasets\\demo\\03_high_street.mp4",
+  "tracking": {
+    "signature": {
+      "schema": 1,
+      "video_sha256": "9c93a426d2c27f123082286887a4a57307481ba378c9bfb91203d132e2740877",
+      "weights_sha256": "f59b3d833e2ff32e194b5bb8e08d211dc7c5bdf144b90d2c8412c47ccfc83b36",
+      "tracker_sha256": "191ebbcea920ee9e2f666135922e6ba78371b303c14c3efb4ede4d00f69a980b",
+      "imgsz": 1280,
+      "confidence": 0.01,
+      "nms_iou": 0.5,
+      "device": "cpu",
+      "max_frames": null,
+      "video_info": {
+        "width": 846,
+        "height": 480,
+        "fps": 13.093,
+        "frames": 589
+      },
+      "versions": {
+        "ultralytics": "8.3.253",
+        "torch": "2.14.1",
+        "numpy": "2.2.6",
+        "opencv-python": "5.1.0.95"
+      }
+    },
+    "processed_frames": 589,
+    "tracking_compute_seconds": 60.047319900011644,
+    "tracks_sha256": "c3b4a92745d7549db7309c98627daa54360fde32b66fb634db3896bf41915638"
+  },
+  "analytics": {
+    "fps": 13.093,
+    "kinematics": {
+      "smooth_window": 5,
+      "speed_lag_frames": 5,
+      "max_lag_ratio": 3.0
+    },
+    "behaviour": {
+      "slow_speed_bh_s": 0.25,
+      "min_wait_s": 3.0,
+      "break_s": 1.2,
+      "exit_grace_s": 1.0,
+      "service_min_s": 1.0,
+      "lost_timeout_s": 2.0
+    },
+    "zones": {
+      "queue_polygon": [
+        [
+          220,
+          280
+        ],
+        [
+          330,
+          280
+        ],
+        [
+          350,
+          430
+        ],
+        [
+          220,
+          430
+        ]
+      ],
+      "service_polygon": [
+        [
+          105,
+          290
+        ],
+        [
+          210,
+          290
+        ],
+        [
+          215,
+          480
+        ],
+        [
+          105,
+          480
+        ]
+      ]
+    }
+  },
+  "render": {
+    "frames": 589,
+    "codec": "h264",
+    "size": [
+      1186,
+      480
+    ]
+  },
+  "analysis_mode": "offline recorded video",
+  "limitations": [
+    "Waits cover only observations inside the clip.",
+    "Service is inferred from time at the counter; no transaction data is used.",
+    "Camera regions must be redrawn for a different view."
+  ]
+}

@@ -62,7 +62,8 @@ def frame_status(visits: list[dict], f: int, fps: float) -> tuple[str, Optional[
     return "IN ZONE", None
 
 
-def build_events(records: pd.DataFrame, fps: float) -> list[tuple[int, str, str]]:
+def build_events(records: pd.DataFrame, fps: float,
+                 service_action: str = "served") -> list[tuple[int, str, str]]:
     """(frame, text, state-for-colour) for the on-screen event log, sorted by frame."""
     ev = []
     for r in records.to_dict("records"):
@@ -74,7 +75,7 @@ def build_events(records: pd.DataFrame, fps: float) -> list[tuple[int, str, str]
             ev.append((int(ws), f"ID {tid} joined queue", "WAITING"))
         if out == "served":
             w = r["wait_time_s"]
-            txt = f"ID {tid} served (waited {w:.1f}s)" if w and w > 0 else f"ID {tid} served (no wait)"
+            txt = f"ID {tid} {service_action} (waited {w:.1f}s)" if w and w > 0 else f"ID {tid} {service_action} (no wait)"
             ev.append((int(r["service_start_frame"]), txt, "SERVED"))
         elif out == "abandoned":
             ev.append((int(r["exit_frame"]), f"ID {tid} abandoned after {r['wait_time_s']:.1f}s", "ABANDONED"))
@@ -121,6 +122,10 @@ class _Source:
             return img if ok else None
         return None
 
+    def close(self):
+        if self.cap is not None:
+            self.cap.release()
+
 
 class _Writer:
     def __init__(self, path, size, fps, cv2):
@@ -149,12 +154,18 @@ class _Writer:
 # ----------------------------------------------------------------------------- rendering
 def render_video(result: AnalysisResult, out_path, source=None, frame_size=(1280, 720),
                  start_frame: Optional[int] = None, end_frame: Optional[int] = None,
-                 trail: int = 45, scale: float = 1.0, progress: bool = False) -> dict:
+                 trail: int = 45, scale: float = 1.0, progress: bool = False,
+                 panel_title: str = "QUEUE MONITOR", estimated_service: bool = False,
+                 model_label: str = "") -> dict:
     """Write the annotated video. Returns {'frames': n, 'codec': 'h264'|'mp4v', 'size': (w, h)}."""
     try:
         import cv2
     except ImportError as exc:  # pragma: no cover
         raise ImportError("render needs OpenCV: pip install opencv-python") from exc
+
+    if result.config.lanes:
+        return _render_lanes(result, out_path, source, frame_size, start_frame, end_frame,
+                             scale, progress, model_label, cv2)
 
     cfg, feats, recs = result.config, result.features, result.records
     fps = cfg.fps
@@ -170,7 +181,7 @@ def render_video(result: AnalysisResult, out_path, source=None, frame_size=(1280
     visits: dict[int, list[dict]] = {}
     for r in recs.sort_values("entry_frame").to_dict("records"):
         visits.setdefault(int(r["track_id"]), []).append(r)
-    events = build_events(recs, fps)
+    events = build_events(recs, fps, service_action="at counter" if estimated_service else "served")
     ev_frames = [e[0] for e in events]
     served = recs[recs["outcome"] == "served"]
     served_t = sorted(served["service_start_frame"].astype(int))
@@ -236,7 +247,10 @@ def render_video(result: AnalysisResult, out_path, source=None, frame_size=(1280
                     x, y, w, h = int(row.x), int(row.y), int(row.w), int(row.h)
                     cv2.rectangle(scene, (x, y), (x + w, y + h), col, 2)
                     cv2.circle(scene, (int(row.sx), int(row.sy)), 4, col, -1)
-                    txt = f"ID {tid} {st}" + (f" {timer:.1f}s" if timer is not None else "")
+                    display_state = st
+                    if estimated_service and st == "SERVED":
+                        display_state = "AT COUNTER" if row.in_service else "LEFT COUNTER"
+                    txt = f"ID {tid} {display_state}" + (f" {timer:.1f}s" if timer is not None else "")
                     label(scene, txt, (x, max(y, 18 * ts)), col, placed)
                     if st == "WAITING":
                         v = [r for r in visits[tid] if r["entry_frame"] <= f][-1]
@@ -247,17 +261,17 @@ def render_video(result: AnalysisResult, out_path, source=None, frame_size=(1280
             # ---- side panel
             panel = np.full((H, PW, 3), (40, 36, 34), np.uint8)
             y = int(30 * ts)
-            cv2.putText(panel, "QUEUE MONITOR", (14, y), font, 0.75 * ts, (255, 255, 255), 2, cv2.LINE_AA)
+            cv2.putText(panel, panel_title, (14, y), font, 0.75 * ts, (255, 255, 255), 2, cv2.LINE_AA)
             y += int(26 * ts)
             cv2.putText(panel, f"frame {f}   t = {(f - int(feats['frame'].min())) / fps:6.1f} s", (14, y), font, 0.5 * ts, (200, 200, 200), 1, cv2.LINE_AA)
             n_srv, n_ab, n_pa = bisect_right(served_t, f), bisect_right(aband_t, f), bisect_right(passer_t, f)
             done = served[served["service_start_frame"] <= f]
             avg = f"{done['wait_time_s'].mean():.1f} s" if len(done) else "-"
             for k, (a, b, c) in enumerate([("In queue now", str(len(roster)), COLORS["WAITING"]),
-                                           ("Served", str(n_srv), COLORS["SERVED"]),
+                                           ("Counter visits" if estimated_service else "Served", str(n_srv), COLORS["SERVED"]),
                                            ("Abandoned", str(n_ab), COLORS["ABANDONED"]),
                                            ("Passersby", str(n_pa), COLORS["PASSERBY"]),
-                                           ("Avg wait (served)", avg, (230, 230, 230))]):
+                                           ("Avg observed wait" if estimated_service else "Avg wait (served)", avg, (230, 230, 230))]):
                 y += int(26 * ts)
                 cv2.putText(panel, a, (14, y), font, 0.55 * ts, (210, 210, 210), 1, cv2.LINE_AA)
                 cv2.putText(panel, b, (int(PW - 14 - 12 * len(b) * ts), y), font, 0.65 * ts, c, 2, cv2.LINE_AA)
@@ -275,6 +289,11 @@ def render_video(result: AnalysisResult, out_path, source=None, frame_size=(1280
             for e_f, e_txt, e_st in events[max(0, bisect_right(ev_frames, f) - 9):bisect_right(ev_frames, f)][::-1]:
                 y += int(21 * ts)
                 cv2.putText(panel, f"{(e_f - int(feats['frame'].min())) / fps:5.1f}s {e_txt}", (14, y), font, 0.42 * ts, COLORS[e_st], 1, cv2.LINE_AA)
+            if estimated_service:
+                for yy, note in [(H-65, "Waits cover the observed clip only."),
+                                 (H-45, "Counter visits are inferred from position.")]:
+                    cv2.putText(panel, note, (14, yy), font, .36 * ts,
+                                (175, 175, 175), 1, cv2.LINE_AA)
 
             frame_out = np.hstack([scene, panel])
             if frame_out.shape[1] != out_size[0] or frame_out.shape[0] != out_size[1]:
@@ -285,4 +304,155 @@ def render_video(result: AnalysisResult, out_path, source=None, frame_size=(1280
                 print(f"  rendered {n}/{f1 - f0 + 1} frames")
     finally:
         writer.close()
+        src.close()
     return {"frames": n, "codec": writer.kind, "size": out_size}
+
+
+def _render_lanes(result, out_path, source, frame_size, start_frame, end_frame,
+                  scale, progress, model_label, cv2):
+    """Retail overlay: independent lane labels and confirmed current counter presence."""
+    cfg, features, records = result.config, result.features, result.records
+    src = _Source(source, frame_size, cv2)
+    width, height = src.size
+    out_size = (int((width+PANEL_W)*scale)//2*2, int(height*scale)//2*2)
+    writer = _Writer(out_path, out_size, cfg.fps, cv2)
+    first = start_frame if start_frame is not None else 1
+    last = end_frame if end_frame is not None else int(features.frame.max())
+    by_frame = {int(frame): group for frame, group in features.groupby("frame")}
+    visits, events, lane_records = {}, [], {}
+    for lane in cfg.lanes:
+        subset = records[records.lane_id == lane.lane_id]
+        lane_records[lane.lane_id] = subset
+        for record in subset.sort_values("entry_frame").to_dict("records"):
+            visits.setdefault((lane.lane_id, int(record["track_id"])), []).append(record)
+        for frame, text, state in build_events(subset, cfg.fps, service_action="at counter"):
+            events.append((frame, f"{lane.label}: {text.replace('abandoned', 'left queue')}", state))
+    events.sort(key=lambda event: event[0])
+    event_frames = [event[0] for event in events]
+    palette = {"AT COUNTER": (90, 210, 90), "NEAR COUNTER": (0, 220, 255),
+               "WAITING": (0, 150, 255), "IN QUEUE AREA": (230, 170, 90), "LEAVING": (180, 180, 180)}
+    lane_names = {lane.lane_id: lane.label for lane in cfg.lanes}
+    font = cv2.FONT_HERSHEY_SIMPLEX
+
+    def text(image, value, x, y, size=.5, color=(230, 230, 230), thickness=1):
+        cv2.putText(image, value, (int(x), int(y)), font, size, color, thickness, cv2.LINE_AA)
+
+    rendered = 0
+    try:
+        for frame_number in range(first, last+1):
+            scene = src.get(frame_number)
+            if scene is None:
+                if src.kind == "blank":
+                    scene = np.full((height, width, 3), (34, 30, 28), np.uint8)
+                else:
+                    raise ValueError(f"Cannot render source frame {frame_number}")
+            overlay = scene.copy()
+            for lane in cfg.lanes:
+                for polygon, color in ((lane.queue_polygon, (200, 140, 60)),
+                                       (lane.service_polygon, (60, 170, 230))):
+                    cv2.fillPoly(overlay, [np.asarray(polygon, np.int32)], color)
+            scene = cv2.addWeighted(overlay, .12, scene, .88, 0)
+            for lane in cfg.lanes:
+                for polygon, color in ((lane.queue_polygon, (230, 170, 90)),
+                                       (lane.service_polygon, (90, 190, 240)),
+                                       (lane.counter_core_polygon, palette["AT COUNTER"])):
+                    cv2.polylines(scene, [np.asarray(polygon, np.int32)], True, color, 2, cv2.LINE_AA)
+                polygon = np.asarray(lane.queue_polygon)
+                title = lane.label.upper()
+                (title_width, title_height), baseline = cv2.getTextSize(title, font, .5, 1)
+                title_x = int((polygon[0, 0]+polygon[1, 0]-title_width)/2)
+                title_y = max(42, int(polygon[:, 1].min())+22)
+                cv2.rectangle(scene, (title_x-5, title_y-title_height-5),
+                              (title_x+title_width+5, title_y+baseline+3), (65, 46, 28), -1)
+                text(scene, title, title_x, title_y, .5, (255, 235, 200))
+            current = by_frame.get(frame_number)
+            counts = {lane.lane_id: {"waiting": 0, "near": 0, "counter": 0} for lane in cfg.lanes}
+            placed = []
+            if current is not None:
+                # Both lanes use the same detector/tracker. Only observations in
+                # monitored customer regions enter this overlay or lane totals.
+                for row in current[current.lane_id != ""].sort_values("sx").itertuples():
+                    lane_id, tid = row.lane_id, int(row.track_id)
+                    visit_state, timer = frame_status(visits.get((lane_id, tid), []), frame_number, cfg.fps)
+                    waiting = visit_state == "WAITING" and not row.in_service
+                    if row.zone_state == "AT COUNTER":
+                        state = "AT COUNTER"
+                        counts[lane_id]["counter"] += 1
+                    elif row.zone_state == "NEAR COUNTER":
+                        state = "NEAR COUNTER"
+                        counts[lane_id]["near"] += 1
+                    elif row.zone_state == "QUEUE":
+                        state = "WAITING" if waiting else "IN QUEUE AREA"
+                    else:
+                        state = "LEAVING"
+                    if waiting and row.in_queue:
+                        counts[lane_id]["waiting"] += 1
+                    color = palette[state]
+                    x, y, box_w, box_h = map(int, (row.x, row.y, row.w, row.h))
+                    cv2.rectangle(scene, (x, y), (x+box_w, y+box_h), color, 2)
+                    cv2.circle(scene, (int(row.sx), int(row.sy)), 5, color,
+                               -1 if state == "AT COUNTER" else 2, cv2.LINE_AA)
+                    lines = [f"ID {tid} | {lane_names[lane_id]}", state]
+                    if waiting and timer is not None:
+                        lines[1] += f"  {timer:.1f}s"
+                    label_width = max(cv2.getTextSize(value, font, .46, 1)[0][0] for value in lines)+10
+                    lx, ly = max(0, min(x, width-label_width)), max(40, y)
+                    for _ in range(10):
+                        rectangle = (lx, ly-38, lx+label_width, ly)
+                        if not any(rectangle[0] < other[2] and other[0] < rectangle[2]
+                                   and rectangle[1] < other[3] and other[1] < rectangle[3] for other in placed):
+                            break
+                        ly = max(40, ly-40)
+                    placed.append(rectangle)
+                    cv2.rectangle(scene, rectangle[:2], rectangle[2:], color, -1)
+                    for offset, value in enumerate(lines):
+                        text(scene, value, lx+5, ly-23+offset*17, .46, (15, 15, 15))
+            panel = np.full((height, PANEL_W, 3), (40, 36, 34), np.uint8)
+            text(panel, "RETAIL CHECKOUT", 14, 30, .73, thickness=2)
+            text(panel, f"Source time: {(frame_number-1)/cfg.fps:.1f}s", 14, 55)
+            text(panel, f"Model: {model_label}", 14, 78, .43, (180, 180, 180))
+            total_visits = 0
+            completed = []
+            for index, lane in enumerate(cfg.lanes):
+                y = 115+index*150
+                text(panel, lane.label.upper(), 14, y, .6, (230, 170, 90), 2)
+                subset = lane_records[lane.lane_id]
+                served = subset[(subset.outcome == "served") & (subset.service_start_frame <= frame_number)]
+                total_visits += len(served)
+                completed.extend(served.wait_time_s.tolist())
+                for offset, (label, value) in enumerate([
+                    ("Waiting now", counts[lane.lane_id]["waiting"]),
+                    ("Near counter", counts[lane.lane_id]["near"]),
+                    ("At counter (confirmed)", counts[lane.lane_id]["counter"]),
+                    ("Counter visits so far", len(served)),
+                ]):
+                    text(panel, label, 14, y+25+offset*24, .49)
+                    text(panel, str(value), 300, y+25+offset*24, .58, (255, 255, 255), 2)
+            text(panel, f"Total counter visits: {total_visits}", 14, 425, .57)
+            average = f"{np.mean(completed):.1f}s" if completed else "-"
+            text(panel, f"Avg observed wait: {average}", 14, 451, .52)
+            text(panel, "RECENT EVENTS", 14, 488, .53, (230, 170, 90))
+            stop = bisect_right(event_frames, frame_number)
+            for index, (event_frame, message, state) in enumerate(events[max(0, stop-4):stop][::-1]):
+                y = 512+index*22
+                # Keep event text within the panel; detailed records are exported.
+                label = f"{(event_frame-1)/cfg.fps:.1f}s {message}"
+                while cv2.getTextSize(label, font, .34, 1)[0][0] > PANEL_W-26:
+                    label = label[:-4]+"..."
+                text(panel, label, 14, y, .34, COLORS[state])
+            for y, note in [(height-124, "Blue: waiting area. Amber: near counter."),
+                            (height-106, "Green core: 2s stationary confirmation."),
+                            (height-88, "Only marked customer areas are monitored."),
+                            (height-70, "Counter presence does not verify payment.")]:
+                text(panel, note, 14, y, .35, (175, 175, 175))
+            combined = np.hstack([scene, panel])
+            if combined.shape[:2] != (out_size[1], out_size[0]):
+                combined = cv2.resize(combined, out_size, interpolation=cv2.INTER_AREA)
+            writer.write(combined)
+            rendered += 1
+            if progress and rendered % 250 == 0:
+                print(f"  rendered {rendered}/{last-first+1} frames", flush=True)
+    finally:
+        writer.close()
+        src.close()
+    return {"frames": rendered, "codec": writer.kind, "size": out_size}

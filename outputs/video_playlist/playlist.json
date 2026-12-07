@@ -1,0 +1,112 @@
+{
+  "weights_sha256": "f59b3d833e2ff32e194b5bb8e08d211dc7c5bdf144b90d2c8412c47ccfc83b36",
+  "clips": [
+    {
+      "id": "01_checkout_short",
+      "title": "Checkout lane 2 - short sample",
+      "source": {
+        "title": "Retail.mp4 \u2014 checkout CCTV sample",
+        "uploader": "Obinna Iheanachor / Smart-Queue-Monitoring-System",
+        "source_page": "https://github.com/ObinnaIheanachor/Smart-Queue-Monitoring-System/blob/47885fe20ca923c938053e6cb27f3280f0d31853/original_videos/Retail.mp4",
+        "tutorial": "https://roboflow.com/blog/monitor-retail-queues",
+        "download_url": "https://raw.githubusercontent.com/ObinnaIheanachor/Smart-Queue-Monitoring-System/47885fe20ca923c938053e6cb27f3280f0d31853/original_videos/Retail.mp4",
+        "sha256": "3fadb16b41e1e075dcd3b0c13843742996b5a660de581f41c13d01834e53a8bf",
+        "license_note": "Upstream software is MIT licensed; no separate footage licence is stated. Preserve attribution and check footage terms before redistribution."
+      },
+      "source_start_s": 0,
+      "requested_duration_s": null,
+      "input_sha256": "3fadb16b41e1e075dcd3b0c13843742996b5a660de581f41c13d01834e53a8bf",
+      "annotated": "01_checkout_short/annotated.mp4",
+      "annotated_sha256": "fc455951b17525bfe9215a3f642c02f7c0c0c5767e6f7a6240cae5f6640f75db",
+      "summary": {
+        "n_tracks": 6,
+        "n_visits": 2,
+        "n_served": 2,
+        "n_abandoned": 0,
+        "n_passerby": 0,
+        "n_in_queue": 0,
+        "n_lost": 0,
+        "n_unresolved": 0,
+        "mean_wait_served_s": 2.033333333333333,
+        "median_wait_served_s": 2.033333333333333,
+        "max_wait_s": 4.066666666666666,
+        "mean_wait_abandoned_s": null,
+        "abandonment_rate": 0.0,
+        "max_queue_length": 1,
+        "mean_queue_length": 0.37575757575757573,
+        "duration_s": 10.933333333333334
+      }
+    },
+    {
+      "id": "02_checkout_later",
+      "title": "Checkout lane 2 - later customers",
+      "source": {
+        "title": "cr.mp4 - extended retail checkout CCTV",
+        "uploader": "Srijan-Singh-2503 / queue-monitoring-system",
+        "source_page": "https://github.com/Srijan-Singh-2503/queue-monitoring-system/blob/1f6daafdd8eb8adfe60dc7d256c3247d298f9879/sample_videos/cr.mp4",
+        "download_url": "https://raw.githubusercontent.com/Srijan-Singh-2503/queue-monitoring-system/1f6daafdd8eb8adfe60dc7d256c3247d298f9879/sample_videos/cr.mp4",
+        "sha256": "15a7373d2669f3edb00215ca27379f18f17f9e338452a90158a819d18a20af02",
+        "license_note": "Third-party CCTV footage; no separate footage licence is stated. Preserve attribution. This is the same camera as the original short sample, at a later time."
+      },
+      "source_start_s": 115,
+      "requested_duration_s": 45,
+      "input_sha256": "0be386bdaed846fdeda42953e8b046852e912bfb2c7dccd53329f55a19511ddc",
+      "annotated": "02_checkout_later/annotated.mp4",
+      "annotated_sha256": "badb53938983c341f69e8a327a077aaee1499bd01ee01ac335e69692d958a3ee",
+      "summary": {
+        "n_tracks": 19,
+        "n_visits": 3,
+        "n_served": 1,
+        "n_abandoned": 0,
+        "n_passerby": 1,
+        "n_in_queue": 0,
+        "n_lost": 1,
+        "n_unresolved": 0,
+        "mean_wait_served_s": 0.0,
+        "median_wait_served_s": 0.0,
+        "max_wait_s": 0.0,
+        "mean_wait_abandoned_s": null,
+        "abandonment_rate": 0.0,
+        "max_queue_length": 0,
+        "mean_queue_length": 0.0,
+        "duration_s": 44.93333333333333
+      }
+    },
+    {
+      "id": "03_high_street",
+      "title": "High street checkout - occlusion test",
+      "source": {
+        "title": "HD CCTV Camera video 3MP 4MP iProx CCTV - HDCCTVCameras.net",
+        "uploader": "HDCCTVCameras.net; sample copy hosted by D4V1DYL / QueueIQ-AI",
+        "original_page": "https://www.youtube.com/watch?v=KMJS66jBtVQ",
+        "source_page": "https://github.com/D4V1DYL/QueueIQ-AI/blob/ae699e3364f9e41ab36b65a388208e58dec02635/videos/HD_CCTV_Camera_video_3MP_4MP_iProx_CCTV_HDCCTVCame_KMJS66jBtVQ.mp4",
+        "download_url": "https://raw.githubusercontent.com/D4V1DYL/QueueIQ-AI/ae699e3364f9e41ab36b65a388208e58dec02635/videos/HD_CCTV_Camera_video_3MP_4MP_iProx_CCTV_HDCCTVCame_KMJS66jBtVQ.mp4",
+        "sha256": "771b447877d2d149fc47be59023768b01b0dd22ccef83a3e5538592c7dc19ecb",
+        "license_note": "Third-party camera demonstration footage; a reuse licence is not established. Preserve uploader attribution and the original timestamp."
+      },
+      "source_start_s": 55,
+      "requested_duration_s": 45,
+      "input_sha256": "9c93a426d2c27f123082286887a4a57307481ba378c9bfb91203d132e2740877",
+      "annotated": "03_high_street/annotated.mp4",
+      "annotated_sha256": "b29a1fe5145117337e244abfd78ce1d249b1d712a84f1a428de29f5906a7d06c",
+      "summary": {
+        "n_tracks": 97,
+        "n_visits": 9,
+        "n_served": 1,
+        "n_abandoned": 1,
+        "n_passerby": 2,
+        "n_in_queue": 0,
+        "n_lost": 5,
+        "n_unresolved": 0,
+        "mean_wait_served_s": 0.0,
+        "median_wait_served_s": 0.0,
+        "max_wait_s": 18.712289009394333,
+        "mean_wait_abandoned_s": 18.712289009394333,
+        "abandonment_rate": 0.5,
+        "max_queue_length": 2,
+        "mean_queue_length": 0.7283531409168081,
+        "duration_s": 44.9094936225464
+      }
+    }
+  ]
+}
