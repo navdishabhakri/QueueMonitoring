@@ -3,6 +3,7 @@ from __future__ import annotations
 
 from pathlib import Path
 
+import numpy as np
 import pandas as pd
 
 MOT_COLUMNS = ["frame", "track_id", "x", "y", "w", "h", "conf"]
@@ -37,9 +38,19 @@ def validate_tracks(df: pd.DataFrame) -> pd.DataFrame:
     missing = [c for c in MOT_COLUMNS if c not in df.columns]
     if missing:
         raise ValueError(f"Missing columns: {missing}")
+    if df.empty:
+        raise ValueError("Track data must contain at least one observation")
     out = df.copy()
-    out["frame"] = out["frame"].astype(int)
-    out["track_id"] = out["track_id"].astype(int)
+    for c in MOT_COLUMNS:
+        out[c] = pd.to_numeric(out[c], errors="raise")
+        if not np.isfinite(out[c].to_numpy(dtype=float)).all():
+            raise ValueError(f"{c} must contain only finite numbers")
+    for c in ("frame", "track_id"):
+        if (out[c] % 1 != 0).any():
+            raise ValueError(f"{c} must contain integers")
+        out[c] = out[c].astype(int)
+    if (out["frame"] < 1).any() or (out["track_id"] < 0).any():
+        raise ValueError("Frames must start at 1 and track IDs must be nonnegative")
     for c in ("x", "y", "w", "h", "conf"):
         out[c] = out[c].astype(float)
     if (out["w"] <= 0).any() or (out["h"] <= 0).any():

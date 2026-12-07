@@ -8,8 +8,8 @@
     "false_alarm_outside": 0.0,
     "wait_mae_s": 0.2779999999999999,
     "wait_max_err_s": 1.906,
-    "queue_len_mae": 0.03327380143768416,
-    "queue_len_exact_frac": 0.9672918002702359,
+    "queue_len_mae": 0.03162447263717786,
+    "queue_len_exact_frac": 0.9689411290707419,
     "queue_len_max_abs_err": 1.65,
     "rows_removed": 0.0
   },
@@ -22,8 +22,8 @@
     "false_alarm_outside": 0.0,
     "wait_mae_s": 0.09910250310889718,
     "wait_max_err_s": 0.8858239102665948,
-    "queue_len_mae": 0.011373247647168676,
-    "queue_len_exact_frac": 0.011313385503140098,
+    "queue_len_mae": 0.011030607128707534,
+    "queue_len_exact_frac": 0.010979030340908476,
     "queue_len_max_abs_err": 0.4769696007084729,
     "rows_removed": 0.0
   }

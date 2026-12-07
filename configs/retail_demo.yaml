@@ -1,0 +1,35 @@
+# Extended retail CCTV, 1280x720, both customer-side checkout lanes.
+# Amber outer regions are NEAR COUNTER; green cores require stable presence.
+# The source clock overrides fps. Counter presence does not verify a payment.
+fps: 15
+person_evidence:
+  # This camera's partially occluded right-lane customers often score below .85.
+  # Admit standing-person proportions at >= .70 for three frames; reject the
+  # short/wide bag and trolley detections. Keep weaker continuations afterward.
+  min_confidence: 0.70
+  min_duration_s: 0.2
+  min_box_height_px: 120
+  min_height_width_ratio: 1.25
+kinematics:
+  smooth_window: 5
+  speed_lag_frames: 5
+behaviour:
+  slow_speed_bh_s: 0.25
+  min_wait_s: 3.0
+  break_s: 1.2
+  exit_grace_s: 1.0
+  service_min_s: 2.0
+  lost_timeout_s: 2.0
+lanes:
+  - lane_id: lane_2
+    label: Lane 2
+    queue_polygon: [[635, 0], [750, 0], [815, 280], [685, 280]]
+    service_polygon: [[685, 280], [815, 280], [850, 440], [710, 440]]
+    counter_core_polygon: [[710, 335], [805, 335], [825, 410], [720, 410]]
+  - lane_id: right
+    label: Right lane
+    # The aisle slopes to the right toward the camera. Keep its rear section
+    # left of the shelving; the foreground trolley/bagging area is not a queue.
+    queue_polygon: [[970, 0], [1090, 0], [1200, 260], [1060, 260]]
+    service_polygon: [[1060, 250], [1200, 250], [1270, 470], [1110, 470]]
+    counter_core_polygon: [[1105, 295], [1195, 295], [1235, 420], [1120, 420]]

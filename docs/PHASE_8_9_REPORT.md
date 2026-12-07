@@ -68,6 +68,8 @@ Design decisions worth defending in the presentation:
 
 ## 3. Validation on controlled simulated trajectories
 
+The tables and checked-in outputs were regenerated with the current queue implementation. Zero-duration direct service does not count as a waiting customer; short final detection gaps are censored, and returning customers can create another visit.
+
 No real waiting-time labels exist for MOT17 or RetailQueue, so (as stated in the README) the logic is
 validated on simulated scenes where the true outcome and waiting time of each person are known. The simulator
 has a FIFO queue with a single server, walk-in, queue advancing, abandonment from mid-queue, walk-up customers,
@@ -78,20 +80,20 @@ missed detections. Results are averaged over 20 held-out seeds (26 people per se
 
 | Experiment (`configs/experiments/`) | Outcome accuracy | Abandoned recall | Passerby accuracy | Wait MAE (s) | Queue-length MAE | Queue-length exact frames |
 |---|---:|---:|---:|---:|---:|---:|
-| `heldout_baseline` | 1.000 | 1.000 | 1.000 | 0.28 | 0.033 | 96.7 % |
-| `heldout_dropout` | 1.000 | 1.000 | 1.000 | 0.32 | 0.038 | 96.3 % |
-| `heldout_busy_noisy` | 1.000 | 1.000 | 1.000 | 0.37 | 0.053 | 94.9 % |
-| `heldout_long_dropout` | 0.869 | 0.618 | 0.681 | 2.48 | 0.148 | 86.7 % |
+| `heldout_baseline` | 1.000 | 1.000 | 1.000 | 0.28 | 0.032 | 96.9 % |
+| `heldout_dropout` | 1.000 | 1.000 | 1.000 | 0.32 | 0.036 | 96.4 % |
+| `heldout_busy_noisy` | 1.000 | 1.000 | 1.000 | 0.37 | 0.052 | 95.0 % |
+| `heldout_long_dropout` | 0.869 | 0.618 | 0.681 | 2.48 | 0.146 | 86.9 % |
 
 **Development seeds 0–9** (10 runs per scenario; used while building and for sensitivity sweeps):
 
 | Experiment (`configs/experiments/`) | Outcome accuracy | Abandoned recall | Passerby accuracy | Wait MAE (s) | Queue-length MAE | Queue-length exact frames |
 |---|---:|---:|---:|---:|---:|---:|
-| `sim_baseline` | 1.000 | 1.000 | 1.000 | 0.25 | 0.028 | 97.2 % |
-| `sim_dropout` (0.2–0.6 s gaps) | 1.000 | 1.000 | 1.000 | 0.26 | 0.031 | 97.0 % |
-| `sim_busy_noisy` (24 customers, 4 px jitter, gaps) | 1.000 | 1.000 | 1.000 | 0.29 | 0.042 | 95.9 % |
-| `sim_strict_waiting` (`min_wait_s` = 6) | 0.996 | 0.917 | 1.000 | 1.01 | 0.113 | 89.0 % |
-| `sim_long_dropout` (2.5–4 s gaps) | 0.888 | 0.583 | 0.762 | 3.36 | 0.174 | 84.5 % |
+| `sim_baseline` | 1.000 | 1.000 | 1.000 | 0.25 | 0.027 | 97.4 % |
+| `sim_dropout` (0.2–0.6 s gaps) | 1.000 | 1.000 | 1.000 | 0.26 | 0.029 | 97.1 % |
+| `sim_busy_noisy` (24 customers, 4 px jitter, gaps) | 1.000 | 1.000 | 1.000 | 0.29 | 0.041 | 96.0 % |
+| `sim_strict_waiting` (`min_wait_s` = 6) | 0.996 | 0.917 | 1.000 | 1.01 | 0.111 | 89.1 % |
+| `sim_long_dropout` (2.5–4 s gaps) | 0.888 | 0.583 | 0.762 | 3.36 | 0.172 | 84.6 % |
 
 Reproduce with `./scripts/run_all_experiments.sh` (writes CSV/JSON/PNG to `outputs/queue_analytics/`).
 
@@ -122,40 +124,26 @@ Reproduce with `./scripts/run_all_experiments.sh` (writes CSV/JSON/PNG to `outpu
    trailing window.
 8. Waits shorter than `min_wait_s` are counted as zero.
 
-## 5. Connecting to the Phase 6 tracker
+## 5. Running the integrated video demo
 
-Any tracker that writes MOT text works. With Ultralytics, tracks can be exported like this
-(*untested in this environment, adjust to your tracker output*):
+The native video workflow is implemented in `src/queue_analytics/video.py`. Follow [the main README](../readme.md) to install and run it. It downloads the pinned checkout sample and pretrained detector, runs YOLOv8n and ByteTrack, analyses lane 2, and opens annotated playback. `configs/retail_demo.yaml` contains the camera-specific regions; FPS comes from the video metadata.
 
-```python
-from ultralytics import YOLO
-model = YOLO("best.pt")
-rows = []
-for frame_idx, r in enumerate(model.track(source="video.mp4", tracker="bytetrack.yaml",
-                                          classes=[0], stream=True, persist=True), start=1):
-    if r.boxes.id is None:
-        continue
-    for (x1, y1, x2, y2), tid, conf in zip(r.boxes.xyxy.tolist(), r.boxes.id.int().tolist(),
-                                           r.boxes.conf.tolist()):
-        rows.append((frame_idx, tid, x1, y1, x2 - x1, y2 - y1, conf))
-import pandas as pd
-pd.DataFrame(rows, columns=["frame", "track_id", "x", "y", "w", "h", "conf"]) \
-  .to_csv("tracks.txt", header=False, index=False)
+```powershell
+.\.venv\Scripts\python.exe -m queue_analytics video
+# Save the annotated video and CSV/JSON outputs without a desktop window:
+.\.venv\Scripts\python.exe -m queue_analytics video --no-window
 ```
 
-Then: `python -m queue_analytics analyze --tracks tracks.txt --config configs/default.yaml --fps <video fps>`
-after redrawing `zones` in the config for that camera view.
+The sample yields two inferred counter visits, a peak waiting queue of one, and approximately 4.1 seconds of observed waiting for the customer who queues. The other customer is already at the counter at the start. This is a qualitative integration demonstration, not a waiting-time accuracy benchmark.
 
-## 6. Phase 9 checklist
+For a different camera, redraw the regions and pass `--video` and `--config`. Existing MOT-format tracks can also be analysed using `python -m queue_analytics analyze --tracks tracks.txt --config camera.yaml --fps 30`.
 
-| Item | Status |
-|---|---|
-| Annotated output video (IDs, states, wait timers, queue roster) | Done: `python -m queue_analytics render ...` (`render.py`); output in `outputs/queue_analytics/queue_demo.mp4` |
-| Interactive analytics dashboard | Done: `app/dashboard.py` (Streamlit; needs a first run on your machine) |
-| Refactor notebook logic into modules | Done for Phase 8 logic in `src/queue_analytics/` (Phases 1–7 notebook code belongs to teammates) |
-| Unit and integration tests | Done: 36 tests in `tests/` (`python scripts/run_tests.py` or `pytest`) |
-| Configuration management | Done: `config.py` + `configs/default.yaml` |
-| Reproducible experiment configs | Done: `configs/experiments/*.yaml`, fixed seeds, `scripts/run_all_experiments.sh` |
-| Docker | Dockerfile written; **not built here** — run the build once yourself |
-| Document results and limitations | Done: this file |
-| Demo video | **Not done** — script in `docs/DEMO_SCRIPT.md`; you must record it |
+## 6. Verification and deliverables
+
+- The complete test command is `python -m pytest tests -q`; `python scripts/run_tests.py -q` runs the same suite, including class-based tracking tests and fixture-based video tests.
+- Regressions cover returning customers, finite input validation, clip-end censoring, direct service with zero waiting, video timing, cache invalidation, and popup controls.
+- The optional Streamlit dashboard runs with `python -m streamlit run app/dashboard.py` and starts in simulation mode.
+- The Docker definition runs the dashboard with lightweight analytics dependencies. Its test command excludes `tests/test_tracking.py`, which requires the full detector/tracker environment. The Windows desktop demo is the primary verified demonstration.
+- The repository includes configs, saved results, source attribution, notebooks, and [a presentation walkthrough](DEMO_SCRIPT.md).
+
+Evaluation selects one outcome per simulated track by a fixed priority and computes waiting-time MAE only for correctly classified served/abandoned actors. Queue error is measured on the common frame range. Report these qualifications alongside the headline metrics.

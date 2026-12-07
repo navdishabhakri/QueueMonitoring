@@ -5,3 +5,10 @@ notebooks/
 __pycache__/
 *.mp4
 venv/
+.venv/
+.cache/
+.pytest_cache/
+dist/
+report-assets/
+Project-GroupReport.md
+*.pt

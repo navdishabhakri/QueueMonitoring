@@ -1,0 +1,108 @@
+{
+  "input": "D:\\QueueMonitoring\\datasets\\demo\\retail_checkout.mp4",
+  "tracking": {
+    "signature": {
+      "schema": 1,
+      "video_sha256": "3fadb16b41e1e075dcd3b0c13843742996b5a660de581f41c13d01834e53a8bf",
+      "weights_sha256": "f59b3d833e2ff32e194b5bb8e08d211dc7c5bdf144b90d2c8412c47ccfc83b36",
+      "tracker_sha256": "191ebbcea920ee9e2f666135922e6ba78371b303c14c3efb4ede4d00f69a980b",
+      "imgsz": 1280,
+      "confidence": 0.01,
+      "nms_iou": 0.5,
+      "device": "cpu",
+      "max_frames": null,
+      "video_info": {
+        "width": 1280,
+        "height": 720,
+        "fps": 15.0,
+        "frames": 166
+      },
+      "versions": {
+        "ultralytics": "8.3.253",
+        "torch": "2.14.1",
+        "numpy": "2.2.6",
+        "opencv-python": "5.1.0.95"
+      }
+    },
+    "processed_frames": 166,
+    "tracking_compute_seconds": 18.743269400001736,
+    "tracks_sha256": "85545ce821cb090f5becb024f1f44ee248b83bc929e8af2a991401dac83c82f8"
+  },
+  "analytics": {
+    "fps": 15.0,
+    "kinematics": {
+      "smooth_window": 5,
+      "speed_lag_frames": 5,
+      "max_lag_ratio": 3.0
+    },
+    "behaviour": {
+      "slow_speed_bh_s": 0.25,
+      "min_wait_s": 3.0,
+      "break_s": 1.2,
+      "exit_grace_s": 1.0,
+      "service_min_s": 1.0,
+      "lost_timeout_s": 2.0
+    },
+    "zones": {
+      "queue_polygon": [
+        [
+          690,
+          0
+        ],
+        [
+          815,
+          0
+        ],
+        [
+          845,
+          280
+        ],
+        [
+          690,
+          280
+        ]
+      ],
+      "service_polygon": [
+        [
+          690,
+          280
+        ],
+        [
+          845,
+          280
+        ],
+        [
+          890,
+          450
+        ],
+        [
+          685,
+          450
+        ]
+      ]
+    }
+  },
+  "render": {
+    "frames": 166,
+    "codec": "h264",
+    "size": [
+      1620,
+      720
+    ]
+  },
+  "analysis_mode": "offline recorded video",
+  "limitations": [
+    "Waits cover only observations inside the clip.",
+    "Service is inferred from time at the counter; no transaction data is used.",
+    "Camera regions must be redrawn for a different view."
+  ],
+  "video_source": {
+    "title": "Retail.mp4 \u2014 checkout CCTV sample",
+    "uploader": "Obinna Iheanachor / Smart-Queue-Monitoring-System",
+    "source_page": "https://github.com/ObinnaIheanachor/Smart-Queue-Monitoring-System/blob/47885fe20ca923c938053e6cb27f3280f0d31853/original_videos/Retail.mp4",
+    "tutorial": "https://roboflow.com/blog/monitor-retail-queues",
+    "download_url": "https://raw.githubusercontent.com/ObinnaIheanachor/Smart-Queue-Monitoring-System/47885fe20ca923c938053e6cb27f3280f0d31853/original_videos/Retail.mp4",
+    "sha256": "3fadb16b41e1e075dcd3b0c13843742996b5a660de581f41c13d01834e53a8bf",
+    "license_note": "Upstream software is MIT licensed; no separate footage licence is stated. Preserve attribution and check footage terms before redistribution."
+  }
+}

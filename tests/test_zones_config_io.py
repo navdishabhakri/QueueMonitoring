@@ -3,9 +3,11 @@ import tempfile
 from pathlib import Path
 
 import numpy as np
+import pandas as pd
+import pytest
 
 from queue_analytics.config import AnalyticsConfig, load_config
-from queue_analytics.io import load_tracks, save_tracks
+from queue_analytics.io import load_tracks, save_tracks, validate_tracks, MOT_COLUMNS
 from queue_analytics.zones import points_in_polygon, polygon_area, polygon_centroid
 
 SQUARE = [[0, 0], [10, 0], [10, 10], [0, 10]]
@@ -64,3 +66,18 @@ def test_io_rejects_duplicates():
     except ValueError:
         return
     raise AssertionError("duplicate rows must be rejected")
+
+
+@pytest.mark.parametrize("column,value", [("w", np.nan), ("h", np.inf), ("x", -np.inf),
+                                           ("frame", 1.5), ("track_id", .5), ("frame", 0),
+                                           ("track_id", -1)])
+def test_io_rejects_nonfinite_and_invalid_identifiers(column, value):
+    tracks = pd.DataFrame([[1, 0, 0, 0, 10, 20, .9]], columns=MOT_COLUMNS)
+    tracks[column] = value
+    with pytest.raises(ValueError):
+        validate_tracks(tracks)
+
+
+def test_empty_observations_are_rejected_with_clear_error():
+    with pytest.raises(ValueError, match="at least one observation"):
+        validate_tracks(pd.DataFrame(columns=MOT_COLUMNS))

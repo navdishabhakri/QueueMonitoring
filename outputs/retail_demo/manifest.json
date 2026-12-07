@@ -1,0 +1,233 @@
+{
+  "input": "D:\\QueueMonitoring\\datasets\\demo\\retail_extended.mp4",
+  "tracking": {
+    "signature": {
+      "schema": 1,
+      "video_sha256": "15a7373d2669f3edb00215ca27379f18f17f9e338452a90158a819d18a20af02",
+      "weights_sha256": "6b99db55d998d2aa8238a2efd3316ee0b3c1f873119555c2530b50f013c1def9",
+      "tracker_sha256": "191ebbcea920ee9e2f666135922e6ba78371b303c14c3efb4ede4d00f69a980b",
+      "imgsz": 1280,
+      "confidence": 0.01,
+      "nms_iou": 0.5,
+      "device": "cpu",
+      "max_frames": null,
+      "video_info": {
+        "width": 1280,
+        "height": 720,
+        "fps": 15.0,
+        "frames": 4485
+      },
+      "versions": {
+        "ultralytics": "8.3.253",
+        "torch": "2.14.1",
+        "numpy": "2.2.6",
+        "opencv-python": "5.1.0.95"
+      }
+    },
+    "processed_frames": 4485,
+    "tracking_compute_seconds": 506.5850880000071,
+    "tracks_sha256": "28a4b24efc03db72d7c825039b8a37243514db806a21169458d176ffd4d3267b"
+  },
+  "analytics": {
+    "fps": 15.0,
+    "kinematics": {
+      "smooth_window": 5,
+      "speed_lag_frames": 5,
+      "max_lag_ratio": 3.0
+    },
+    "behaviour": {
+      "slow_speed_bh_s": 0.25,
+      "min_wait_s": 3.0,
+      "break_s": 1.2,
+      "exit_grace_s": 1.0,
+      "service_min_s": 2.0,
+      "lost_timeout_s": 2.0
+    },
+    "zones": {
+      "queue_polygon": [
+        [
+          250,
+          350
+        ],
+        [
+          900,
+          350
+        ],
+        [
+          900,
+          600
+        ],
+        [
+          250,
+          600
+        ]
+      ],
+      "service_polygon": [
+        [
+          900,
+          350
+        ],
+        [
+          1100,
+          350
+        ],
+        [
+          1100,
+          600
+        ],
+        [
+          900,
+          600
+        ]
+      ]
+    },
+    "lanes": [
+      {
+        "queue_polygon": [
+          [
+            635,
+            0
+          ],
+          [
+            750,
+            0
+          ],
+          [
+            815,
+            280
+          ],
+          [
+            685,
+            280
+          ]
+        ],
+        "service_polygon": [
+          [
+            685,
+            280
+          ],
+          [
+            815,
+            280
+          ],
+          [
+            850,
+            440
+          ],
+          [
+            710,
+            440
+          ]
+        ],
+        "lane_id": "lane_2",
+        "label": "Lane 2",
+        "counter_core_polygon": [
+          [
+            710,
+            335
+          ],
+          [
+            805,
+            335
+          ],
+          [
+            825,
+            410
+          ],
+          [
+            720,
+            410
+          ]
+        ]
+      },
+      {
+        "queue_polygon": [
+          [
+            970,
+            0
+          ],
+          [
+            1090,
+            0
+          ],
+          [
+            1200,
+            260
+          ],
+          [
+            1060,
+            260
+          ]
+        ],
+        "service_polygon": [
+          [
+            1060,
+            250
+          ],
+          [
+            1200,
+            250
+          ],
+          [
+            1270,
+            470
+          ],
+          [
+            1110,
+            470
+          ]
+        ],
+        "lane_id": "right",
+        "label": "Right lane",
+        "counter_core_polygon": [
+          [
+            1105,
+            295
+          ],
+          [
+            1195,
+            295
+          ],
+          [
+            1235,
+            420
+          ],
+          [
+            1120,
+            420
+          ]
+        ]
+      }
+    ],
+    "person_evidence": {
+      "min_confidence": 0.7,
+      "min_duration_s": 0.2,
+      "min_box_height_px": 120,
+      "min_height_width_ratio": 1.25
+    }
+  },
+  "render": {
+    "frames": 4485,
+    "codec": "h264",
+    "size": [
+      1620,
+      720
+    ]
+  },
+  "analysis_mode": "offline recorded video",
+  "weights_file": "best.pt",
+  "limitations": [
+    "Waits cover only observations inside the clip.",
+    "Service is inferred from time at the counter; no transaction data is used.",
+    "Camera regions must be redrawn for a different view.",
+    "Occlusion, detector false positives, and changing track IDs can affect counts."
+  ],
+  "video_source": {
+    "title": "cr.mp4 - extended retail checkout CCTV",
+    "uploader": "Srijan-Singh-2503 / queue-monitoring-system",
+    "source_page": "https://github.com/Srijan-Singh-2503/queue-monitoring-system/blob/1f6daafdd8eb8adfe60dc7d256c3247d298f9879/sample_videos/cr.mp4",
+    "download_url": "https://raw.githubusercontent.com/Srijan-Singh-2503/queue-monitoring-system/1f6daafdd8eb8adfe60dc7d256c3247d298f9879/sample_videos/cr.mp4",
+    "sha256": "15a7373d2669f3edb00215ca27379f18f17f9e338452a90158a819d18a20af02",
+    "license_note": "Third-party CCTV footage; no separate footage licence is stated. Preserve source attribution."
+  }
+}
